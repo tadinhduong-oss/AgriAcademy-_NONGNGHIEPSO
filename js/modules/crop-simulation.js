@@ -191,7 +191,7 @@
       items.push({ p: p, icon: tc.icon, label: tc.tool, sub: FX_EN[tc.fx], act: "tech:" + tc.key, active: tc === state.tech });
     });
     var b = a.base || [400, 404];
-    items.push({ p: a.care || [b[0] + (c.prof === "rice" ? 120 : 70), b[1] - 4], icon: "🧪", label: "Bón phân & Tưới nước", sub: "Care", act: "care" });
+    items.push({ p: [b[0] + (c.prof === "rice" ? 120 : 70), b[1] - 4], icon: "🧪", label: "Bón phân & Tưới nước", sub: "Care", act: "care" });
 
     var key = state.tech.key + "|" + items.map(function (it) { return it.act; }).join(",");
     var btns = ui.hots.children;
