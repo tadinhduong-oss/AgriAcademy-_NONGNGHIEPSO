@@ -408,7 +408,11 @@
     var groups = NAV[role] || NAV.guest;
     var activePage = document.body.dataset.page;
 
-    var html = groups.map(function (group) {
+    var html = '<div class="sidebar__label">Bắt đầu</div><nav class="side-nav" aria-label="Bắt đầu">' +
+      '<a href="../index.html"><span class="ico" aria-hidden="true">⌂</span>Trang chủ</a>' +
+      '<a href="visitor-course-overview.html"><span class="ico" aria-hidden="true">◇</span>Giới thiệu khóa học</a></nav>';
+
+    html += groups.map(function (group) {
       return '<div class="sidebar__label">' + escapeHtml(group.label) + "</div>" +
         '<nav class="side-nav" aria-label="' + escapeHtml(group.label) + '">' +
         group.items.map(function (item) {
@@ -426,10 +430,6 @@
             '<span class="ico" aria-hidden="true">' + item.icon + "</span>" + escapeHtml(item.text) + "</a>";
         }).join("") + "</nav>";
     }
-
-    html += '<div class="sidebar__label">Bắt đầu</div><nav class="side-nav" aria-label="Bắt đầu">' +
-      '<a href="../index.html"><span class="ico" aria-hidden="true">⌂</span>Trang chủ</a>' +
-      '<a href="visitor-course-overview.html"><span class="ico" aria-hidden="true">◇</span>Giới thiệu khóa học</a></nav>';
 
     sidebar.innerHTML = html;
   }
