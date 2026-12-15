@@ -315,3 +315,38 @@
   85% { opacity: .9; }
   100% { opacity: 0; transform: translate(var(--dx, 40px), var(--dy, 220px)) rotate(420deg); }
 }
+
+/* ---------- Thao tác diễn ra trên ảnh ---------- */
+.sim-opknife, .sim-opsnip, .sim-opgrow, .sim-opfall { transform-box: fill-box; transform-origin: center; }
+.sim-opsnip { animation: opSnipLoop .5s ease-in-out infinite; }
+@keyframes opFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes opGrow { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes opKnife {
+  0% { opacity: 0; transform: translate(14px, -10px) rotate(-30deg); }
+  15% { opacity: 1; }
+  35% { transform: translate(-4px, 6px) rotate(10deg); }
+  60% { transform: translate(6px, -6px) rotate(-20deg); }
+  85% { opacity: 1; transform: translate(-2px, 4px) rotate(5deg); }
+  100% { opacity: 0; transform: translate(10px, -14px) rotate(-30deg); }
+}
+@keyframes opSnip {
+  0% { opacity: 0; transform: scale(.4); }
+  30% { opacity: 1; transform: scale(1.15) rotate(-15deg); }
+  55% { transform: scale(.9) rotate(10deg); }
+  80% { opacity: 1; transform: scale(1.05) rotate(-8deg); }
+  100% { opacity: 0; transform: scale(1); }
+}
+@keyframes opSnipLoop { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+@keyframes opBranchFall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(10px, 140px) rotate(70deg); }
+}
+@keyframes opCaption {
+  0% { opacity: 0; transform: translateY(-6px); }
+  12% { opacity: 1; transform: none; }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.sim-opfocus { transform-box: fill-box; transform-origin: center; animation: opSpin 6s linear infinite; }
+@keyframes opSpin { to { transform: rotate(360deg); } }
+@keyframes opFocus { 0% { opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }

@@ -16,7 +16,7 @@
   var FX_EN = { layering: "Air layering", graft: "Grafting", prune: "Pruning", thin: "Fruit thinning", bagging: "Fruit bagging",
     cutting: "Cuttings", seed: "Seedlings", ricetray: "Nursery", transplant: "Transplanting", grow: "Crop care", harvest: "Harvesting" };
 
-  var state = { crop: null, tech: null, pos: 0, timer: null, autoplay: null, anchors: {}, hotsKey: "" };
+  var state = { crop: null, tech: null, pos: 0, timer: null, autoplay: null, opStart: 0, anchors: {}, hotsKey: "" };
   var ui = {};
 
   document.addEventListener("agri:shell-ready", function () {
@@ -104,7 +104,7 @@
     try {
       history.replaceState(null, "", "?crop=" + c.key + "&tech=" + state.tech.key);
     } catch (err) { /* bỏ qua */ }
-    if (autoplay) state.autoplay = setTimeout(play, 700);
+    if (autoplay) startOp();
   }
 
   /* ---------- Dòng thời gian ---------- */
@@ -114,6 +114,21 @@
     var ms = state.tech.ms, n = ms.length - 1, x = pos / 1000 * n;
     var i = Math.min(n - 1, Math.floor(x)), fr = x - i;
     return ms[i][0] + (ms[i + 1][0] - ms[i][0]) * fr;
+  }
+
+  /* Diễn thao tác (khoanh vỏ, cắt cành…) ở ngày 0 rồi mới chạy thời gian */
+  function startOp() {
+    stop();
+    state.pos = 0;
+    state.opStart = performance.now();
+    draw();
+    state.autoplay = setTimeout(play, (G.OP_LEN + 0.2) * 1000);
+  }
+
+  function opElapsed() {
+    if (!state.opStart) return -1;
+    var e = (performance.now() - state.opStart) / 1000;
+    return e < G.OP_LEN ? e : -1;
   }
 
   function play() {
@@ -131,6 +146,7 @@
   function stop() {
     clearTimeout(state.autoplay);
     state.autoplay = null;
+    state.opStart = 0;
     if (state.timer) clearInterval(state.timer);
     state.timer = null;
     if (ui.play) {
@@ -153,7 +169,7 @@
 
   function draw() {
     var c = state.crop, t = state.tech, exact = posToDay(state.pos), day = Math.round(exact);
-    var res = G.scene(c, t, exact);
+    var res = G.scene(c, t, exact, opElapsed());
     ui.svg.innerHTML = res.svg;
     state.anchors = res.anchors;
     renderHots();
@@ -268,7 +284,7 @@
       techEffect();
       return;
     }
-    if (act === "try") { stop(); state.pos = 0; draw(); techEffect(); state.autoplay = setTimeout(play, 600); return; }
+    if (act === "try") { stop(); state.pos = 0; techEffect(); startOp(); return; }
     if (act === "end") { stop(); state.pos = 1000; draw(); return; }
     if (act === "water" || act === "care") {
       waterEffect();
