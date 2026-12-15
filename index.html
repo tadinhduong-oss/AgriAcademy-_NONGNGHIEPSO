@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AgriAcademy – Hệ thống hỗ trợ giảng dạy và học tập môn Nông nghiệp: lịch mùa vụ, nhật ký cây trồng, chẩn đoán sâu bệnh, bài tập tình huống.">
+  <title>AgriAcademy · Hệ thống hỗ trợ giảng dạy môn Nông nghiệp</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/modules.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="landing" data-shell="none" data-role="guest">
+
+  <header class="landing-nav">
+    <a class="topbar__brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">🌿</span>
+      <span>AgriAcademy</span>
+    </a>
+    <nav class="landing-nav__links" aria-label="Liên kết chính">
+      <a href="#tinh-nang">Tính năng</a>
+      <a href="#vai-tro">Vai trò</a>
+      <a href="pages/visitor-crop-library.html">Thư viện cây trồng</a>
+      <a href="pages/visitor-season-guide.html">Hướng dẫn mùa vụ</a>
+    </nav>
+    <div class="landing-nav__cta">
+      <a class="btn btn--ghost btn--sm" id="landing-secondary-cta" href="pages/teacher-dashboard.html" data-role-jump="teacher">Khu giảng viên</a>
+      <a class="btn btn--primary btn--sm" id="landing-primary-cta" href="pages/student-dashboard.html" data-role-jump="student">Vào học ngay</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <span class="hero__eyebrow">🌾 CSE122 · BTL-31 · Đồ án môn học</span>
+        <h1>Học nông nghiệp bằng <span>trải nghiệm mùa vụ</span> thật</h1>
+        <p class="hero__lead">
+          AgriAcademy kết nối bài giảng, lịch mùa vụ tương tác, nhật ký cây trồng và chẩn đoán sâu bệnh
+          thành một quy trình học tập duy nhất — giúp sinh viên hiểu cây trồng bằng dữ liệu của chính mình.
+        </p>
+        <div class="hero__cta">
+          <a class="btn btn--primary btn--lg" href="pages/student-dashboard.html" data-role-jump="student">Vào học sinh viên</a>
+          <a class="btn btn--ghost btn--lg" href="pages/visitor-course-overview.html">Xem khóa học</a>
+        </div>
+        <p class="hero__note">
+          Không cần đăng nhập — chuyển vai trò Khách / Sinh viên / Giảng viên / Quản trị ngay trên thanh điều hướng.
+        </p>
+      </div>
+
+      <aside class="hero__panel" aria-label="Xem trước lịch mùa vụ">
+        <div class="flex-between mb-1">
+          <strong style="font-size:.9rem">Lịch mùa vụ · Lúa Xuân–Hè</strong>
+          <span class="badge badge--success">Đang diễn ra</span>
+        </div>
+        <div class="mini-cal" id="landing-cal-months">
+          <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+        </div>
+        <div class="cap">
+          <span><b style="background:var(--green-100)"></b>Gieo cấy</span>
+          <span><b style="background:var(--amber-100)"></b>Bón phân</span>
+          <span><b style="background:var(--sky-100)"></b>Thu hoạch</span>
+        </div>
+        <div class="divider"></div>
+        <div class="kpi-row">
+          <div class="kpi"><b data-landing-count="lessons">5</b><span>bài giảng mở</span></div>
+          <div class="kpi"><b data-landing-count="crops">7</b><span>cây trồng</span></div>
+          <div class="kpi"><b data-landing-count="pests">6</b><span>hồ sơ sâu bệnh</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="landing-section" id="tinh-nang">
+      <h2>Bốn cách truyền đạt kiến thức</h2>
+      <p class="sub">Mỗi tính năng giải quyết một khoảng trống của việc học nông nghiệp trên lớp: thiếu thời gian thực hành, thiếu ghi chép, thiếu phản hồi và khó nhận diện sâu bệnh.</p>
+      <div class="grid grid--4">
+        <article class="feature-card">
+          <span class="ico" aria-hidden="true">▥</span>
+          <h3>Lịch mùa vụ tương tác</h3>
+          <p>Kéo–thả từng giai đoạn gieo, chăm sóc, bón phân, thu hoạch để khớp điều kiện thực tế của ruộng vườn.</p>
+        </article>
+        <article class="feature-card">
+          <span class="ico" aria-hidden="true">✎</span>
+          <h3>Nhật ký cây trồng</h3>
+          <p>Ghi lại hoạt động, thời tiết và diễn biến sau mỗi lần thăm ruộng; dữ liệu được nhóm theo tháng.</p>
+        </article>
+        <article class="feature-card">
+          <span class="ico" aria-hidden="true">◎</span>
+          <h3>Chẩn đoán sâu bệnh</h3>
+          <p>Chọn triệu chứng quan sát được, hệ thống so khớp hồ sơ sâu bệnh đã kiểm duyệt và gợi ý hướng xử lý.</p>
+        </article>
+        <article class="feature-card">
+          <span class="ico" aria-hidden="true">✓</span>
+          <h3>Bài tập từng bước</h3>
+          <p>Tình huống đồng ruộng chia thành nhiều bước kèm lời giải; giảng viên chấm điểm và gửi nhận xét.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="landing-section" id="vai-tro">
+      <h2>Một hệ thống, bốn vai trò</h2>
+      <p class="sub">Phân quyền rõ ràng từ khách truy cập tới quản trị viên, với 23 màn hình nghiệp vụ trọng yếu.</p>
+      <div class="role-strip">
+        <article class="role-card">
+          <span class="tag">Khách</span>
+          <h3>Khám phá kiến thức</h3>
+          <p>Xem giới thiệu khóa học, thư viện cây trồng và khung mùa vụ mẫu không cần đăng nhập.</p>
+        </article>
+        <article class="role-card">
+          <span class="tag">Sinh viên</span>
+          <h3>Học và thực hành</h3>
+          <p>Học bài giảng, lập lịch mùa vụ, ghi nhật ký, chẩn đoán sâu bệnh và làm bài tập tình huống.</p>
+        </article>
+        <article class="role-card">
+          <span class="tag">Giảng viên</span>
+          <h3>Biên soạn và chấm</h3>
+          <p>Quản lý bài giảng, cây trồng, xây dựng bài tập nhiều bước và chấm điểm kèm nhận xét.</p>
+        </article>
+        <article class="role-card">
+          <span class="tag">Quản trị viên</span>
+          <h3>Kiểm duyệt hệ thống</h3>
+          <p>Quản lý tài khoản, khóa/mở người dùng và duyệt hồ sơ sâu bệnh trước khi đưa vào thư viện.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="landing-section">
+      <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;gap:20px;justify-content:space-between">
+        <div>
+          <h2 class="mb-0" style="font-size:1.25rem">Sẵn sàng bắt đầu vụ mùa đầu tiên?</h2>
+          <p class="muted" style="margin:6px 0 0">Mở trang là dùng được ngay — chọn vai trò để trải nghiệm đủ 23 màn hình.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="pages/student-dashboard.html" data-role-jump="student">Vào học sinh viên</a>
+          <a class="btn btn--ghost" href="pages/teacher-dashboard.html" data-role-jump="teacher">Khu giảng viên</a>
+          <a class="btn btn--ghost" href="pages/admin-dashboard.html" data-role-jump="admin">Quản trị hệ thống</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <span>© <span id="landing-year">2026</span> AgriAcademy · Nhóm BTL-31 · CSE122</span>
+    <span>Dữ liệu demo lưu cục bộ trên trình duyệt</span>
+  </footer>
+
+  <script src="js/data/seed.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/modules/landing.js"></script>
+</body>
+</html>

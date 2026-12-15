@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mô phỏng sinh trưởng cà chua · AgriAcademy</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/modules.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="visitor-tomato-growth" data-role="guest">
+
+  <div class="app">
+    <header class="topbar" id="topbar"></header>
+    <div class="shell">
+      <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính"></aside>
+      <main class="main" id="main">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="visitor-crop-library.html">Thư viện cây trồng</a><span class="sep">/</span>
+          <span class="current">Mô phỏng sinh trưởng cà chua</span>
+        </nav>
+
+        <div class="page-head">
+          <div>
+            <h1>🍅 Mô phỏng sinh trưởng cà chua</h1>
+            <p class="sub">Theo dõi cây cà chua đi qua 7 giai đoạn, từ hạt đến quả chín, và thử xem cây phản ứng thế nào khi thiếu nước.</p>
+          </div>
+          <div class="page-head__actions">
+            <a class="btn btn--ghost" href="visitor-crop-library.html?crop=c3">Quy trình chăm sóc</a>
+          </div>
+        </div>
+
+        <div class="tomato-sim">
+          <section class="card tomato-stage">
+            <video id="tg-video" class="tomato-stage__video" muted playsinline autoplay loop
+              aria-label="Hoạt hình cây cà chua"></video>
+            <span class="tomato-stage__badge" id="tg-badge"></span>
+          </section>
+
+          <section class="tomato-panel">
+            <div class="card">
+              <p class="small muted mb-0" id="tg-step">Giai đoạn</p>
+              <h2 class="mb-0" id="tg-title">—</h2>
+              <p class="small muted" id="tg-days"></p>
+              <p id="tg-desc"></p>
+              <div class="tomato-actions">
+                <button class="btn btn--ghost btn--sm" type="button" id="tg-prev">◀ Trước</button>
+                <button class="btn btn--primary btn--sm" type="button" id="tg-next">Giai đoạn tiếp ▶</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="tg-auto">▶ Chạy cả vòng đời</button>
+              </div>
+            </div>
+
+            <div class="card" id="tg-drought">
+              <h3 class="mb-0">Thí nghiệm thiếu nước</h3>
+              <p class="small muted" id="tg-drought-hint">Áp dụng ở giai đoạn 4 – Ra lá, lúc cây cần nhiều nước nhất.</p>
+              <div class="tomato-actions">
+                <button class="btn btn--danger btn--sm" type="button" id="tg-dry">☀ Ngừng tưới</button>
+                <button class="btn btn--primary btn--sm" type="button" id="tg-water" disabled>💧 Tưới nước</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="tg-keepdry" disabled>Để hạn kéo dài</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <ol class="tomato-timeline" id="tg-timeline" aria-label="Các giai đoạn sinh trưởng"></ol>
+
+        <div class="callout callout--info mt-2">
+          <span class="ico" aria-hidden="true">i</span>
+          <span>Bấm vào một giai đoạn trên dòng thời gian để nhảy tới. Bấm giai đoạn liền kề sẽ xem đoạn chuyển tiếp giữa hai giai đoạn.</span>
+        </div>
+      </main>
+    </div>
+    <footer class="foot" id="foot"></footer>
+  </div>
+
+  <script src="../js/data/seed.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/modules/tomato-growth.js"></script>
+</body>
+</html>
