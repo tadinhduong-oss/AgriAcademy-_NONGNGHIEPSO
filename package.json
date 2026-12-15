@@ -1,0 +1,15 @@
+{
+  "name": "agriacademy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AgriAcademy - ứng dụng dạy học nông nghiệp với máy chủ xác thực trung tâm",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node server/server.js",
+    "build:static": "node scripts/export-static-db.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

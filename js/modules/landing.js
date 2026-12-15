@@ -12,12 +12,35 @@
     if (year) year.textContent = new Date().getFullYear();
 
     var user = API.currentUser();
+    var primary = A.$("#landing-primary-cta");
+    var secondary = A.$("#landing-secondary-cta");
+    var heroPrimary = A.$("#landing-hero-primary");
     if (user) {
-      var cta = A.$("#landing-primary-cta");
-      if (cta) {
-        cta.textContent = "Vào lớp học";
-        cta.href = "pages/" + A.homeFor(user.role);
-        cta.dataset.roleJump = user.role;
+      var home = "pages/" + A.homeFor(user.role);
+      if (primary) {
+        primary.textContent = "Vào lớp học";
+        primary.href = home;
+      }
+      if (secondary) {
+        secondary.textContent = "Hồ sơ cá nhân";
+        secondary.href = "pages/profile.html";
+      }
+      if (heroPrimary) {
+        heroPrimary.textContent = "Vào lớp học";
+        heroPrimary.href = home;
+      }
+    } else {
+      if (primary) {
+        primary.textContent = "Đăng ký";
+        primary.href = "pages/register.html";
+      }
+      if (secondary) {
+        secondary.textContent = "Đăng nhập";
+        secondary.href = "pages/login.html";
+      }
+      if (heroPrimary) {
+        heroPrimary.textContent = "Bắt đầu học ngay";
+        heroPrimary.href = "pages/register.html";
       }
     }
 

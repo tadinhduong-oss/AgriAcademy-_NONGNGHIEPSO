@@ -6,6 +6,7 @@
   <title>Tổng quan lớp · AgriAcademy</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/modules.css">
+  <link rel="stylesheet" href="../css/analytics.css">
   <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body data-page="teacher-dashboard" data-role="teacher">
@@ -31,6 +32,18 @@
           <div class="stat"><div><div class="skeleton skeleton--line w-60"></div><div class="skeleton skeleton--line w-80"></div></div></div>
           <div class="stat"><div><div class="skeleton skeleton--line w-60"></div><div class="skeleton skeleton--line w-80"></div></div></div>
           <div class="stat"><div><div class="skeleton skeleton--line w-60"></div><div class="skeleton skeleton--line w-80"></div></div></div>
+        </section>
+
+        <section class="card mb-2" aria-labelledby="teacher-analytics-title">
+          <div class="card__head">
+            <div>
+              <h2 id="teacher-analytics-title" style="font-size:1.05rem">Phân tích học tập</h2>
+              <p class="card__hint">Điểm trung bình và tỷ lệ hoàn thành của các lớp bạn phụ trách, tính từ bài nộp thật.</p>
+            </div>
+            <a class="btn btn--link btn--sm" href="classes.html">Quản lý lớp →</a>
+          </div>
+          <div id="teacher-class-compare"><div class="chart-empty">Đang tải dữ liệu lớp học…</div></div>
+          <div class="list-clean mt-1" id="teacher-class-list"></div>
         </section>
 
         <div class="grid grid--sidebar">
@@ -80,8 +93,13 @@
   </div>
 
   <script src="../js/data/seed.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/data/static-db.js"></script>
+  <script src="../js/static-mode.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/main.js"></script>
+  <script src="../js/charts.js"></script>
+  <script src="../js/classes.js"></script>
   <script src="../js/modules/dashboard.js"></script>
 </body>
 </html>

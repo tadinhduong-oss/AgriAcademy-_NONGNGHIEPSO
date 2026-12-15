@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hồ sơ học tập · AgriAcademy</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/modules.css">
+  <link rel="stylesheet" href="../css/analytics.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="student-profile" data-role="teacher,admin,student">
+
+  <div class="app">
+    <header class="topbar" id="topbar"></header>
+    <div class="shell">
+      <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính"></aside>
+      <main class="main" id="main">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="teacher-dashboard.html">Tổng quan</a><span class="sep">/</span>
+          <a href="classes.html" id="crumb-classes">Lớp học</a><span class="sep">/</span>
+          <span class="current" id="crumb-student">Hồ sơ sinh viên</span>
+        </nav>
+
+        <div id="profile-loading">
+          <div class="student-hero"><div class="skeleton" style="width:64px;height:64px;border-radius:50%"></div>
+            <div style="flex:1"><div class="skeleton skeleton--line w-40"></div><div class="skeleton skeleton--line w-60"></div></div></div>
+          <div class="stat-strip">
+            <div class="kpi"><div class="skeleton skeleton--line"></div></div>
+            <div class="kpi"><div class="skeleton skeleton--line"></div></div>
+            <div class="kpi"><div class="skeleton skeleton--line"></div></div>
+            <div class="kpi"><div class="skeleton skeleton--line"></div></div>
+            <div class="kpi"><div class="skeleton skeleton--line"></div></div>
+            <div class="kpi"><div class="skeleton skeleton--line"></div></div>
+          </div>
+        </div>
+
+        <div id="profile-content" hidden>
+          <section class="student-hero" aria-labelledby="student-name">
+            <span class="avatar" id="student-avatar">?</span>
+            <div>
+              <h1 id="student-name">Đang tải…</h1>
+              <div class="meta" id="student-meta"></div>
+            </div>
+            <div class="hero-actions">
+              <a class="btn btn--ghost" id="back-class" href="classes.html">← Về lớp học</a>
+            </div>
+          </section>
+
+          <section class="stat-strip" aria-label="Chỉ số học tập">
+            <div class="kpi"><div class="kpi__label">Điểm trung bình</div><div class="kpi__num" id="p-avg">—</div></div>
+            <div class="kpi kpi--sky"><div class="kpi__label">Điểm cao nhất</div><div class="kpi__num" id="p-max">—</div></div>
+            <div class="kpi kpi--clay"><div class="kpi__label">Điểm thấp nhất</div><div class="kpi__num" id="p-min">—</div></div>
+            <div class="kpi kpi--amber"><div class="kpi__label">Tỷ lệ hoàn thành</div><div class="kpi__num" id="p-completion">—</div></div>
+            <div class="kpi kpi--red"><div class="kpi__label">Lượt nộp trễ</div><div class="kpi__num" id="p-late">—</div></div>
+            <div class="kpi"><div class="kpi__label">Bài chưa nộp</div><div class="kpi__num" id="p-missing">—</div></div>
+          </section>
+
+          <div class="chart-grid">
+            <div class="chart-panel">
+              <div class="chart-panel__head">
+                <div>
+                  <h3>Điểm qua từng bài tập</h3>
+                  <p>Bài chưa chấm sẽ ngắt đoạn đường để không hiển thị nhầm điểm 0.</p>
+                </div>
+              </div>
+              <div class="chart-panel__body" id="chart-student-score"></div>
+            </div>
+            <div class="chart-panel">
+              <div class="chart-panel__head">
+                <div>
+                  <h3>Tiến độ hoàn thành theo thời gian</h3>
+                  <p>Tỷ lệ bài đã nộp trên số bài đã giao tính đến từng mốc.</p>
+                </div>
+              </div>
+              <div class="chart-panel__body" id="chart-student-completion"></div>
+            </div>
+          </div>
+
+          <div class="split-grid mt-2">
+            <section class="card card--flush">
+              <div class="card__head" style="padding:16px 18px 12px">
+                <div>
+                  <h2>Lịch sử bài tập</h2>
+                  <p class="card__hint">Thứ tự theo hạn nộp của bài tập.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Bài tập</th>
+                      <th scope="col">Giao ngày</th>
+                      <th scope="col">Hạn nộp</th>
+                      <th scope="col">Đã nộp</th>
+                      <th scope="col" class="num">Điểm</th>
+                      <th scope="col">Trạng thái</th>
+                    </tr>
+                  </thead>
+                  <tbody id="history-body">
+                    <tr><td colspan="6"><div class="skeleton skeleton--line"></div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card__head">
+                <div>
+                  <h2>Nhận xét của giảng viên</h2>
+                  <p class="card__hint">Ghi chú riêng cho sinh viên trong lớp này.</p>
+                </div>
+              </div>
+              <div class="feedback-list" id="feedback-list"></div>
+              <form class="mt-1" id="feedback-form" hidden>
+                <div class="field">
+                  <label for="feedback-note">Thêm nhận xét</label>
+                  <textarea class="textarea" id="feedback-note" maxlength="600" rows="3" placeholder="Điểm mạnh, nội dung cần cải thiện, hướng dẫn tiếp theo…"></textarea>
+                  <span class="field__error"></span>
+                </div>
+                <button class="btn btn--primary btn--sm mt-1" type="submit" id="feedback-submit">Gửi nhận xét</button>
+              </form>
+            </section>
+          </div>
+        </div>
+
+        <div id="profile-error" hidden></div>
+      </main>
+    </div>
+    <footer class="foot" id="foot"></footer>
+  </div>
+
+  <script src="../js/data/seed.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/data/static-db.js"></script>
+  <script src="../js/static-mode.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/charts.js"></script>
+  <script src="../js/classes.js"></script>
+  <script src="../js/modules/student-profile.js"></script>
+</body>
+</html>

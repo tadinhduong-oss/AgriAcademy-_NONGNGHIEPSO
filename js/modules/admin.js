@@ -21,12 +21,44 @@
      NGƯỜI DÙNG
      ===================================================== */
 
+  var userRows = [];
+  var usersLoaded = false;
+  var usersLoading = false;
+
   function initUsers() {
     A.$("#user-role").addEventListener("change", renderUsers);
     A.$("#user-status").addEventListener("change", renderUsers);
     A.$("#user-search").addEventListener("input", renderUsers);
     A.$("#user-add").addEventListener("click", function () { openUserEditor(null); });
     renderUsers();
+    loadUsers();
+  }
+
+  function loadUsers() {
+    if (usersLoading) return Promise.resolve();
+    usersLoading = true;
+    var host = A.$("#user-list");
+    if (!usersLoaded) {
+      host.innerHTML = '<tr><td colspan="7"><div class="skeleton skeleton--line"></div>' +
+        '<div class="skeleton skeleton--line w-80"></div></td></tr>';
+    }
+    A.$("#user-count").textContent = "Đang tải…";
+
+    return window.AgriAuth.adminUsers().then(function (rows) {
+      userRows = rows;
+      usersLoaded = true;
+      usersLoading = false;
+      renderUsers();
+    }).catch(function (err) {
+      usersLoading = false;
+      A.$("#user-count").textContent = "Không tải được";
+      host.innerHTML = '<tr><td colspan="7"><div class="state" style="padding:26px">' +
+        '<div class="state__icon">!</div><h3>Không tải được danh sách</h3>' +
+        "<p>" + A.esc((err && err.message) || "Máy chủ không phản hồi.") + "</p>" +
+        '<button class="btn btn--ghost btn--sm mt-1" type="button" id="user-retry">Thử lại</button></div></td></tr>';
+      var retry = A.$("#user-retry");
+      if (retry) retry.addEventListener("click", loadUsers);
+    });
   }
 
   function roleBadge(role) {
@@ -36,7 +68,7 @@
   }
 
   function renderUsers() {
-    var users = API.list("users");
+    var users = userRows;
     var roleFilter = A.$("#user-role").value;
     var statusFilter = A.$("#user-status").value;
     var keyword = (A.$("#user-search").value || "").trim().toLowerCase();
@@ -45,27 +77,26 @@
       stat(users.length, "Tổng tài khoản") +
       stat(users.filter(function (u) { return u.role === "student"; }).length, "Sinh viên") +
       stat(users.filter(function (u) { return u.role === "teacher"; }).length, "Giảng viên") +
-      stat(users.filter(function (u) { return u.active === false; }).length, "Đang khóa");
+      stat(users.filter(function (u) { return u.online; }).length, "Đang trực tuyến");
 
     var rows = users.filter(function (u) {
       if (roleFilter && u.role !== roleFilter) return false;
       if (statusFilter === "active" && u.active === false) return false;
       if (statusFilter === "locked" && u.active !== false) return false;
+      if (statusFilter === "online" && !u.online) return false;
       if (keyword) {
-        var hay = (u.name + " " + u.email + " " + (u.studentCode || "") + " " + (u.class || "")).toLowerCase();
+        var hay = (u.name + " " + u.email + " " + (u.username || "") + " " + (u.studentCode || "") + " " + (u.class || "")).toLowerCase();
         if (hay.indexOf(keyword) < 0) return false;
       }
       return true;
-    }).sort(function (a, b) {
-      var order = { admin: 0, teacher: 1, student: 2 };
-      return (order[a.role] || 3) - (order[b.role] || 3);
     });
 
+    if (!usersLoaded) return;
     A.$("#user-count").textContent = rows.length + " tài khoản";
     var host = A.$("#user-list");
 
     if (!rows.length) {
-      host.innerHTML = '<tr><td colspan="6">' + A.emptyState({
+      host.innerHTML = '<tr><td colspan="7">' + A.emptyState({
         icon: "☷", title: "Không có tài khoản phù hợp", text: "Thử từ khóa khác hoặc bỏ bộ lọc."
       }) + "</td></tr>";
       return;
@@ -73,14 +104,19 @@
 
     host.innerHTML = rows.map(function (u) {
       var isSelf = u.id === state.user.id;
-      var status = u.active === false ? A.badge("Đang khóa", "danger") : A.badge("Hoạt động", "success");
+      var status = u.active === false ? A.badge("Đang khóa", "danger") :
+        (u.online ? A.badge("Trực tuyến", "success") : A.badge("Hoạt động", "muted"));
+      var lastLogin = u.lastLoginAt
+        ? '<span class="small">' + A.formatDateTime(u.lastLoginAt) + "</span>"
+        : '<span class="small muted">Chưa đăng nhập</span>';
       return "<tr>" +
         '<td><div class="flex" style="gap:10px;align-items:center"><span class="avatar">' + A.esc(A.initials(u.name)) + "</span>" +
         '<div><div class="cell-main">' + A.esc(u.name) + (isSelf ? ' <span class="small muted">(bạn)</span>' : "") + "</div>" +
-        '<div class="cell-sub">' + A.esc(u.email) + "</div></div></div></td>" +
+        '<div class="cell-sub">' + A.esc(u.email) + (u.username ? " · @" + A.esc(u.username) : "") + "</div></div></div></td>" +
         "<td>" + roleBadge(u.role) + "</td>" +
         '<td class="small">' + A.esc(u.class || "—") + "</td>" +
         "<td>" + status + "</td>" +
+        "<td>" + lastLogin + "</td>" +
         '<td class="small num">' + A.formatDate(u.createdAt) + "</td>" +
         '<td><div class="actions">' +
         '<button class="btn btn--ghost btn--sm" type="button" data-edit="' + u.id + '">Sửa</button>' +
@@ -95,10 +131,10 @@
       b.addEventListener("click", function () { openUserEditor(b.dataset.edit); });
     });
     A.$$("[data-lock]", host).forEach(function (b) {
-      b.addEventListener("click", function () { toggleLock(b.dataset.lock); });
+      b.addEventListener("click", function () { toggleLock(b.dataset.lock, b); });
     });
     A.$$("[data-del]", host).forEach(function (b) {
-      b.addEventListener("click", function () { deleteUser(b.dataset.del); });
+      b.addEventListener("click", function () { deleteUser(b.dataset.del, b); });
     });
   }
 
@@ -106,38 +142,63 @@
     return '<div class="stat"><div><div class="stat__num">' + value + '</div><div class="stat__label">' + label + "</div></div></div>";
   }
 
-  function toggleLock(id) {
-    var user = API.find("users", id);
-    var lock = user.active !== false;
-    API.update("users", id, { active: !lock });
-    API.logActivity("Quản trị viên " + (lock ? "khóa" : "mở khóa") + " tài khoản " + user.name);
-    A.toast(lock ? "warn" : "success", lock ? "Đã khóa tài khoản" : "Đã mở khóa tài khoản", user.name);
-    renderUsers();
+  function findRow(id) {
+    return userRows.filter(function (u) { return String(u.id) === String(id); })[0] || null;
   }
 
-  function deleteUser(id) {
-    var user = API.find("users", id);
+  function toggleLock(id, button) {
+    var user = findRow(id);
+    if (!user) return;
+    var lock = user.active !== false;
+    if (button) button.disabled = true;
+    window.AgriAuth.adminUpdateUser(id, { active: !lock }).then(function (result) {
+      var updated = result.user;
+      userRows = userRows.map(function (u) { return String(u.id) === String(id) ? updated : u; });
+      API.logActivity("Quản trị viên " + (lock ? "khóa" : "mở khóa") + " tài khoản " + user.name);
+      A.toast(lock ? "warn" : "success", lock ? "Đã khóa tài khoản" : "Đã mở khóa tài khoản", user.name);
+      renderUsers();
+    }).catch(function (err) {
+      A.toast("error", "Không đổi được trạng thái", (err && err.message) || "Máy chủ từ chối yêu cầu.");
+      if (button) button.disabled = false;
+    });
+  }
+
+  function deleteUser(id, button) {
+    var user = findRow(id);
+    if (!user) return;
     A.confirm({
       title: "Xóa tài khoản?",
-      message: user.name + " (" + user.email + ") sẽ bị xóa khỏi hệ thống. Hành động này không thể hoàn tác.",
+      message: user.name + " (" + user.email + ") sẽ bị xóa khỏi máy chủ trung tâm. Hành động này không thể hoàn tác.",
       confirmText: "Xóa tài khoản", danger: true
     }).then(function (ok) {
       if (!ok) return;
-      API.remove("users", id);
-      API.logActivity("Quản trị viên xóa tài khoản " + user.name);
-      A.toast("success", "Đã xóa tài khoản", user.name);
-      renderUsers();
+      if (button) button.disabled = true;
+      window.AgriAuth.adminDeleteUser(id).then(function () {
+        userRows = userRows.filter(function (u) { return String(u.id) !== String(id); });
+        API.logActivity("Quản trị viên xóa tài khoản " + user.name);
+        A.toast("success", "Đã xóa tài khoản", user.name);
+        renderUsers();
+      }).catch(function (err) {
+        A.toast("error", "Không xóa được tài khoản", (err && err.message) || "Máy chủ từ chối yêu cầu.");
+        if (button) button.disabled = false;
+      });
     });
   }
 
   function openUserEditor(id) {
-    var user = id ? API.find("users", id) : null;
+    var user = id ? findRow(id) : null;
     var body =
       '<form id="user-form" novalidate><div class="form-grid">' +
       '<div class="field"><label for="u-name">Họ tên <span class="req">*</span></label>' +
       '<input class="input" id="u-name" value="' + A.esc(user ? user.name : "") + '"></div>' +
-      '<div class="field"><label for="u-email">Email <span class="req">*</span></label>' +
-      '<input class="input" id="u-email" type="email" value="' + A.esc(user ? user.email : "") + '"></div>' +
+      '<div class="field"><label for="u-email">Email đăng nhập <span class="req">*</span></label>' +
+      '<input class="input" id="u-email" type="email" autocomplete="off" value="' + A.esc(user ? user.email : "") + '"></div>' +
+      '<div class="field"><label for="u-username">Tên tài khoản <span class="req">*</span></label>' +
+      '<input class="input" id="u-username" autocomplete="off" placeholder="2–32 ký tự: a-z, 0-9, . _ -" value="' +
+      A.esc(user ? user.username : "") + '"></div>' +
+      '<div class="field"><label for="u-password">Mật khẩu ' +
+      (user ? '<span class="small muted">(để trống nếu giữ nguyên)</span>' : '<span class="req">*</span>') + "</label>" +
+      '<input class="input" id="u-password" type="password" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự, có chữ và số"></div>' +
       '<div class="field"><label for="u-role">Vai trò</label><select class="select" id="u-role">' +
       ["student", "teacher", "admin"].map(function (r) {
         return '<option value="' + r + '"' + (user && user.role === r ? " selected" : "") + ">" +
@@ -149,46 +210,75 @@
       '<input class="input" id="u-code" value="' + A.esc(user ? user.studentCode : "") + '"></div>' +
       '<div class="field"><label for="u-phone">Điện thoại</label>' +
       '<input class="input" id="u-phone" value="' + A.esc(user ? user.phone : "") + '"></div>' +
-      "</div></form>";
+      "</div>" +
+      (user ? "" : '<p class="small muted" style="margin:12px 0 0">Tài khoản do quản trị viên tạo sẽ dùng mật khẩu tạm ở trên. ' +
+        "Hãy yêu cầu người dùng đổi mật khẩu sau lần đăng nhập đầu tiên.</p>") +
+      "</form>";
 
     var actions = '<button class="btn btn--ghost" type="button" data-act="cancel">Hủy</button>' +
       '<button class="btn btn--primary" type="button" data-act="save">' + (user ? "Lưu thay đổi" : "Tạo tài khoản") + "</button>";
 
     var modal = A.openModal({ title: user ? "Sửa tài khoản" : "Thêm tài khoản", body: body, actions: actions });
     modal.querySelector('[data-act="cancel"]').addEventListener("click", A.closeModal);
-    modal.querySelector('[data-act="save"]').addEventListener("click", function () {
+
+    var save = modal.querySelector('[data-act="save"]');
+    save.addEventListener("click", function () {
       var name = modal.querySelector("#u-name").value.trim();
       var email = modal.querySelector("#u-email").value.trim().toLowerCase();
+      var username = modal.querySelector("#u-username").value.trim().toLowerCase();
+      var password = modal.querySelector("#u-password").value;
+
       if (name.length < 3) { A.toast("error", "Tên chưa hợp lệ", "Họ tên tối thiểu 3 ký tự."); return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { A.toast("error", "Email chưa hợp lệ", "Kiểm tra lại địa chỉ email."); return; }
-
-      var duplicate = API.where("users", function (u) {
-        return u.email.toLowerCase() === email && u.id !== (user ? user.id : "");
-      }).length;
-      if (duplicate) { A.toast("error", "Email đã tồn tại", "Mỗi tài khoản cần một email riêng."); return; }
+      if (!/^[a-z0-9._-]{2,32}$/.test(username)) {
+        A.toast("error", "Tên tài khoản chưa hợp lệ", "Dùng 2–32 ký tự: a-z, 0-9, dấu chấm, gạch dưới, gạch ngang.");
+        return;
+      }
+      if (!user && !password) { A.toast("error", "Thiếu mật khẩu", "Đặt mật khẩu tạm cho tài khoản mới."); return; }
 
       var payload = {
         name: name,
         email: email,
+        username: username,
         role: modal.querySelector("#u-role").value,
         class: modal.querySelector("#u-class").value.trim(),
         studentCode: modal.querySelector("#u-code").value.trim(),
         phone: modal.querySelector("#u-phone").value.trim()
       };
+      if (password) payload.password = password;
 
-      if (user) {
-        API.update("users", user.id, payload);
-        A.toast("success", "Đã cập nhật tài khoản", name);
-      } else {
-        payload.active = true;
-        payload.completedLessons = [];
-        payload.createdAt = API.nowISO();
-        API.insert("users", payload);
-        API.logActivity("Quản trị viên tạo tài khoản " + name + " (" + A.roleLabel(payload.role) + ")");
-        A.toast("success", "Đã tạo tài khoản", name + " · " + A.roleLabel(payload.role));
-      }
-      A.closeModal();
-      renderUsers();
+      save.disabled = true;
+      save.textContent = user ? "Đang lưu…" : "Đang tạo…";
+
+      var call = user
+        ? window.AgriAuth.adminUpdateUser(user.id, payload)
+        : window.AgriAuth.adminCreateUser(payload);
+
+      call.then(function (result) {
+        var saved = user ? result.user : result;
+        if (user) {
+          userRows = userRows.map(function (u) { return String(u.id) === String(user.id) ? saved : u; });
+          API.logActivity("Quản trị viên cập nhật tài khoản " + saved.name);
+          A.toast("success", "Đã cập nhật tài khoản", saved.name);
+          if (result.passwordChanged) {
+            A.toast("info", "Mật khẩu đã đổi", "Các phiên đăng nhập khác của tài khoản này đã bị đăng xuất.");
+          }
+          if (String(user.id) === String(state.user.id)) API.refreshSession();
+        } else {
+          userRows.push(saved);
+          API.logActivity("Quản trị viên tạo tài khoản " + saved.name + " (" + A.roleLabel(saved.role) + ")");
+          A.toast("success", "Đã tạo tài khoản", saved.name + " · @" + saved.username);
+        }
+        A.closeModal();
+        renderUsers();
+      }).catch(function (err) {
+        var fields = (err && err.fields) || {};
+        var detail = fields.email || fields.username || fields.password || fields.name || (err && err.message);
+        A.toast("error", user ? "Không lưu được tài khoản" : "Không tạo được tài khoản",
+          detail || "Máy chủ từ chối yêu cầu.");
+        save.disabled = false;
+        save.textContent = user ? "Lưu thay đổi" : "Tạo tài khoản";
+      });
     });
   }
 

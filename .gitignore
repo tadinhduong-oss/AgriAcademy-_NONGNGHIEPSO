@@ -1,0 +1,5 @@
+.vscode/
+node_modules/
+
+# Dữ liệu máy chủ: SQLite, WAL và khoá JWT tự sinh
+server/data/

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Đăng nhập AgriAcademy – hệ thống quản lý tài khoản tập trung cho sinh viên, giảng viên và quản trị viên.">
+  <title>Đăng nhập · AgriAcademy</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body class="auth-body" data-page="login" data-shell="none">
+
+  <div class="auth">
+    <section class="auth__art" aria-hidden="true">
+      <a class="topbar__brand" href="../index.html">
+        <span class="brand-mark">🌿</span><span class="brand-text">AgriAcademy</span>
+      </a>
+      <div>
+        <span class="hero__eyebrow">Hệ thống học tập Nông nghiệp</span>
+        <h1>Mỗi tài khoản, một hành trình mùa vụ riêng.</h1>
+        <p>Đăng nhập để tiếp tục bài giảng, lịch mùa vụ và nhật ký cây trồng của bạn. Toàn bộ tài khoản được xác thực và quản lý tại máy chủ trung tâm.</p>
+        <div class="auth__points">
+          <div class="auth__point"><span class="ico">✓</span><span>Một tài khoản dùng cho mọi vai trò: sinh viên, giảng viên, quản trị viên.</span></div>
+          <div class="auth__point"><span class="ico">▥</span><span>Dữ liệu học tập, điểm số và lịch mùa vụ được giữ theo từng người dùng.</span></div>
+          <div class="auth__point"><span class="ico">◔</span><span>Phiên đăng nhập an toàn với JWT và theo dõi trạng thái trực tuyến.</span></div>
+        </div>
+      </div>
+      <div class="auth__foot">© 2026 AgriAcademy · CSE122 – BTL-31</div>
+    </section>
+
+    <section class="auth__panel">
+      <div class="auth__card">
+        <a class="auth__brand auth__mobile-brand" href="../index.html">
+          <span class="brand-mark">🌿</span><span>AgriAcademy</span>
+        </a>
+
+        <div class="auth-card__head">
+          <h1>Đăng nhập</h1>
+          <p class="sub">Chào mừng bạn quay lại. Nhập tài khoản để tiếp tục.</p>
+        </div>
+
+        <div class="auth-alert" id="auth-alert" role="alert" hidden>
+          <span class="auth-alert__ico" id="auth-alert-ico">!</span>
+          <span id="auth-alert-text"></span>
+        </div>
+
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="login-identifier">Email hoặc tên tài khoản <span class="req">*</span></label>
+            <input class="input" id="login-identifier" name="identifier" type="text"
+                   autocomplete="username" autocapitalize="none" spellcheck="false"
+                   placeholder="vd: sv@agri.vn hoặc sv">
+            <span class="field__error" role="alert"></span>
+          </div>
+
+          <div class="field">
+            <label for="login-password">Mật khẩu <span class="req">*</span></label>
+            <div class="password-field">
+              <input class="input" id="login-password" name="password" type="password"
+                     autocomplete="current-password" placeholder="Nhập mật khẩu">
+              <button class="password-toggle" type="button" data-toggle-password="login-password"
+                      aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+            </div>
+            <span class="field__error" role="alert"></span>
+          </div>
+
+          <div class="auth__meta">
+            <label class="check" for="login-remember">
+              <input type="checkbox" id="login-remember" name="remember">
+              <span>Ghi nhớ đăng nhập 30 ngày</span>
+            </label>
+            <a href="forgot-password.html">Quên mật khẩu?</a>
+          </div>
+
+          <button class="btn btn--primary btn--block btn--lg" type="submit" id="login-submit">Đăng nhập</button>
+        </form>
+
+        <p class="auth__alt">Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a></p>
+
+        <details class="auth-demo">
+          <summary>Tài khoản demo để kiểm thử</summary>
+          <div class="auth-demo__grid">
+            <div class="auth-demo__row"><span>Quản trị viên</span><span><code>admin@agri.vn</code></span></div>
+            <div class="auth-demo__row"><span>Giảng viên</span><span><code>gv@agri.vn</code></span></div>
+            <div class="auth-demo__row"><span>Sinh viên</span><span><code>sv@agri.vn</code></span></div>
+            <div class="auth-demo__row"><span>Mật khẩu chung</span><span class="auth-demo__pass">Agri@123</span></div>
+          </div>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/data/static-db.js"></script>
+  <script src="../js/static-mode.js"></script>
+  <script src="../js/auth-pages.js"></script>
+</body>
+</html>

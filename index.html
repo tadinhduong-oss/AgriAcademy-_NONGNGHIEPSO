@@ -23,8 +23,8 @@
       <a href="pages/visitor-season-guide.html">Hướng dẫn mùa vụ</a>
     </nav>
     <div class="landing-nav__cta">
-      <a class="btn btn--ghost btn--sm" id="landing-secondary-cta" href="pages/teacher-dashboard.html" data-role-jump="teacher">Khu giảng viên</a>
-      <a class="btn btn--primary btn--sm" id="landing-primary-cta" href="pages/student-dashboard.html" data-role-jump="student">Vào học ngay</a>
+      <a class="btn btn--ghost btn--sm" id="landing-secondary-cta" href="pages/login.html">Đăng nhập</a>
+      <a class="btn btn--primary btn--sm" id="landing-primary-cta" href="pages/register.html">Đăng ký</a>
     </div>
   </header>
 
@@ -38,11 +38,11 @@
           thành một quy trình học tập duy nhất — giúp sinh viên hiểu cây trồng bằng dữ liệu của chính mình.
         </p>
         <div class="hero__cta">
-          <a class="btn btn--primary btn--lg" href="pages/student-dashboard.html" data-role-jump="student">Vào học sinh viên</a>
+          <a class="btn btn--primary btn--lg" id="landing-hero-primary" href="pages/register.html">Bắt đầu học ngay</a>
           <a class="btn btn--ghost btn--lg" href="pages/visitor-course-overview.html">Xem khóa học</a>
         </div>
         <p class="hero__note">
-          Không cần đăng nhập — chuyển vai trò Khách / Sinh viên / Giảng viên / Quản trị ngay trên thanh điều hướng.
+          Tạo tài khoản miễn phí — tài khoản được xác thực và quản lý tập trung trên máy chủ AgriAcademy.
         </p>
       </div>
 
@@ -126,12 +126,11 @@
       <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;gap:20px;justify-content:space-between">
         <div>
           <h2 class="mb-0" style="font-size:1.25rem">Sẵn sàng bắt đầu vụ mùa đầu tiên?</h2>
-          <p class="muted" style="margin:6px 0 0">Mở trang là dùng được ngay — chọn vai trò để trải nghiệm đủ 23 màn hình.</p>
+          <p class="muted" style="margin:6px 0 0">Tạo tài khoản để dùng đủ 23 màn hình trên mọi thiết bị.</p>
         </div>
         <div class="btn-row">
-          <a class="btn btn--primary" href="pages/student-dashboard.html" data-role-jump="student">Vào học sinh viên</a>
-          <a class="btn btn--ghost" href="pages/teacher-dashboard.html" data-role-jump="teacher">Khu giảng viên</a>
-          <a class="btn btn--ghost" href="pages/admin-dashboard.html" data-role-jump="admin">Quản trị hệ thống</a>
+          <a class="btn btn--primary" href="pages/register.html">Tạo tài khoản</a>
+          <a class="btn btn--ghost" href="pages/login.html">Đăng nhập</a>
         </div>
       </div>
     </section>
@@ -139,10 +138,13 @@
 
   <footer class="landing-footer">
     <span>© <span id="landing-year">2026</span> AgriAcademy · Nhóm BTL-31 · CSE122</span>
-    <span>Dữ liệu demo lưu cục bộ trên trình duyệt</span>
+    <span>Tài khoản được xác thực qua máy chủ trung tâm</span>
   </footer>
 
   <script src="js/data/seed.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/data/static-db.js"></script>
+  <script src="js/static-mode.js"></script>
   <script src="js/api.js"></script>
   <script src="js/main.js"></script>
   <script src="js/modules/landing.js"></script>

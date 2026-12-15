@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản lý lớp học · AgriAcademy</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/modules.css">
+  <link rel="stylesheet" href="../css/analytics.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="classes" data-role="teacher,admin">
+
+  <div class="app">
+    <header class="topbar" id="topbar"></header>
+    <div class="shell">
+      <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính"></aside>
+      <main class="main" id="main">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="teacher-dashboard.html">Tổng quan</a><span class="sep">/</span>
+          <span class="current">Lớp học</span>
+        </nav>
+
+        <div class="page-head">
+          <div>
+            <h1>Quản lý lớp học</h1>
+            <p class="sub">Theo dõi nhiều lớp, thành viên, bài tập và phân tích kết quả học tập trên cùng một nơi.</p>
+          </div>
+          <div class="page-head__actions">
+            <button class="btn btn--primary" type="button" id="class-create">+ Tạo lớp học</button>
+          </div>
+        </div>
+
+        <section class="kpi-grid" id="class-stats" aria-label="Tổng quan lớp học">
+          <div class="kpi"><div class="kpi__label">Lớp đang phụ trách</div><div class="kpi__num" id="kpi-classes">—</div><div class="kpi__hint">đang hoạt động</div></div>
+          <div class="kpi kpi--sky"><div class="kpi__label">Tổng sinh viên</div><div class="kpi__num" id="kpi-members">—</div><div class="kpi__hint">lượt thành viên lớp</div></div>
+          <div class="kpi kpi--amber"><div class="kpi__label">Điểm trung bình</div><div class="kpi__num" id="kpi-avg">—</div><div class="kpi__hint">theo các bài đã chấm</div></div>
+          <div class="kpi kpi--clay"><div class="kpi__label">Hoàn thành bài tập</div><div class="kpi__num" id="kpi-completion">—</div><div class="kpi__hint">tỷ lệ nộp bài trung bình</div></div>
+        </section>
+
+        <div class="filter-bar">
+          <div class="search-field">
+            <span class="icon" aria-hidden="true">⌕</span>
+            <label class="visually-hidden" for="class-search">Tìm lớp học</label>
+            <input class="input" id="class-search" type="search" placeholder="Tìm tên lớp, mã lớp, giảng viên…">
+          </div>
+          <label class="visually-hidden" for="class-status">Trạng thái</label>
+          <select class="select" id="class-status">
+            <option value="">Mọi trạng thái</option>
+            <option value="active">Đang hoạt động</option>
+            <option value="archived">Đã lưu trữ</option>
+          </select>
+          <label class="visually-hidden" for="class-teacher">Giảng viên</label>
+          <select class="select" id="class-teacher" hidden>
+            <option value="">Mọi giảng viên</option>
+          </select>
+          <label class="visually-hidden" for="class-sort">Sắp xếp</label>
+          <select class="select" id="class-sort">
+            <option value="recent">Mới cập nhật</option>
+            <option value="name">Tên lớp A–Z</option>
+            <option value="members">Nhiều sinh viên</option>
+            <option value="score">Điểm trung bình cao</option>
+            <option value="completion">Hoàn thành cao</option>
+          </select>
+          <span class="result-count" id="class-count">Đang tải…</span>
+        </div>
+
+        <div class="class-grid" id="class-grid" aria-live="polite">
+          <div class="class-card"><div class="skeleton skeleton--line w-60"></div><div class="skeleton skeleton--line"></div><div class="skeleton skeleton--line w-80"></div></div>
+          <div class="class-card"><div class="skeleton skeleton--line w-60"></div><div class="skeleton skeleton--line"></div><div class="skeleton skeleton--line w-80"></div></div>
+          <div class="class-card"><div class="skeleton skeleton--line w-60"></div><div class="skeleton skeleton--line"></div><div class="skeleton skeleton--line w-80"></div></div>
+        </div>
+
+        <section class="chart-panel mt-2" id="compare-panel" aria-label="So sánh lớp học">
+          <div class="chart-panel__head">
+            <div>
+              <h3>So sánh điểm trung bình giữa các lớp</h3>
+              <p>Chỉ tính các bài đã chấm; lớp chưa có điểm sẽ hiển thị "Chưa có".</p>
+            </div>
+          </div>
+          <div class="chart-panel__body" id="class-compare">
+            <div class="chart-empty">Đang tải dữ liệu…</div>
+          </div>
+          <div id="class-compare-legend"></div>
+        </section>
+      </main>
+    </div>
+    <footer class="foot" id="foot"></footer>
+  </div>
+
+  <script src="../js/data/seed.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/data/static-db.js"></script>
+  <script src="../js/static-mode.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/charts.js"></script>
+  <script src="../js/classes.js"></script>
+  <script src="../js/modules/classes.js"></script>
+</body>
+</html>

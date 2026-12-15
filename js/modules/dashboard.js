@@ -34,7 +34,7 @@
   /* ================= SINH VIÊN ================= */
 
   function initStudent(user) {
-    var lessons = API.where("lessons", function (l) { return l.status === "published"; });
+    var lessons = A.orderedLessons(API.where("lessons", function (l) { return l.status === "published"; }));
     var done = (API.find("users", user.id) || {}).completedLessons || [];
     var journals = API.where("cropJournals", function (j) { return j.userId === user.id; });
     var mySubs = API.where("submissions", function (s) { return s.userId === user.id; });
@@ -198,6 +198,56 @@
         return "<li>" + A.esc(a.text) + '<span class="when">' + A.relativeTime(a.at) + "</span></li>";
       }).join("");
     }
+
+    loadClassAnalytics("teacher");
+  }
+
+  /* ---------- Phân tích lớp từ máy chủ (dùng chung GV/Admin) ---------- */
+
+  function loadClassAnalytics(role) {
+    var chartHost = A.$("#" + role + "-class-compare");
+    var listHost = A.$("#" + role + "-class-list");
+    if (!chartHost || !window.AgriClasses || !window.AgriCharts) return;
+
+    window.AgriClasses.comparison().then(function (rows) {
+      if (!rows.length) {
+        chartHost.innerHTML = '<div class="chart-empty">Chưa có lớp học nào để phân tích.</div>';
+        if (listHost) listHost.innerHTML = "";
+        return;
+      }
+      var items = rows.slice().sort(function (a, b) {
+        return (b.avgScore == null ? -1 : b.avgScore) - (a.avgScore == null ? -1 : a.avgScore);
+      }).map(function (c) {
+        return { label: c.code, name: c.name, code: c.code, value: c.avgScore, id: c.id };
+      });
+
+      window.AgriCharts.bar(chartHost, items, {
+        max: 10,
+        height: 230,
+        title: "So sánh điểm trung bình các lớp",
+        valueLabel: "Điểm trung bình",
+        format: function (v) { return Number(v).toFixed(1); },
+        emptyText: "Chưa có điểm đã chấm.",
+        onClick: function (index) {
+          if (items[index]) location.href = "class-detail.html?id=" + encodeURIComponent(items[index].id);
+        }
+      });
+
+      if (listHost) {
+        listHost.innerHTML = rows.map(function (c) {
+          return '<a class="list-row" href="class-detail.html?id=' + encodeURIComponent(c.id) + '">' +
+            '<span class="ico" aria-hidden="true">🏫</span>' +
+            '<span class="grow"><strong>' + A.esc(c.name) + "</strong><span>" +
+            A.esc(c.code) + " · " + A.esc(c.teacherName || "Chưa phân công") + " · " +
+            c.memberCount + " SV · " + c.assignmentCount + " bài tập</span></span>" +
+            '<span class="small">Điểm TB <b>' + (c.avgScore == null ? "—" : Number(c.avgScore).toFixed(1)) +
+            "</b> · HT <b>" + Math.round(c.completionRate) + "%</b></span></a>";
+        }).join("");
+      }
+    }).catch(function (err) {
+      chartHost.innerHTML = '<div class="chart-empty">Không tải được phân tích lớp: ' +
+        A.esc((err && err.message) || "máy chủ không phản hồi") + "</div>";
+    });
   }
 
   /* ================= QUẢN TRỊ ================= */
@@ -263,17 +313,18 @@
 
     var sys = A.$("#system-info");
     if (sys) {
-      var db = API.data();
-      var totalRows = API.COLLECTIONS.reduce(function (sum, name) { return sum + (db[name] || []).length; }, 0);
       sys.innerHTML =
-        '<div class="list-row"><span class="ico">▤</span><span class="grow"><strong>Nguồn dữ liệu</strong>' +
-        "<span>db.json · localStorage (mock API)</span></span>" + A.badge("Sẵn sàng", "success") + "</div>" +
-        '<div class="list-row"><span class="ico">☷</span><span class="grow"><strong>Tổng bản ghi</strong>' +
-        "<span>" + API.COLLECTIONS.length + " bộ sưu tập</span></span><span class=\"strong\">" + totalRows + "</span></div>" +
+        '<div class="list-row"><span class="ico">▤</span><span class="grow"><strong>Máy chủ xác thực</strong>' +
+        "<span>Node.js · SQLite · phiên JWT HttpOnly</span></span>" + A.badge("Sẵn sàng", "success") + "</div>" +
+        '<div class="list-row"><span class="ico">☷</span><span class="grow"><strong>Tài khoản trung tâm</strong>' +
+        "<span>" + users.length + " tài khoản đã đồng bộ</span></span><span class=\"strong\">" +
+        users.filter(function (u) { return u.online; }).length + " trực tuyến</span></div>" +
         '<div class="list-row"><span class="ico">✓</span><span class="grow"><strong>Bài nộp chờ chấm</strong>' +
         "<span>Toàn hệ thống</span></span><span class=\"strong\">" +
         API.where("submissions", function (s) { return s.status === "pending"; }).length + "</span></div>";
     }
+
+    loadClassAnalytics("admin");
   }
 
   function reviewPest(id, status) {

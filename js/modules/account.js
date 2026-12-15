@@ -31,7 +31,8 @@
   /* ================= HỒ SƠ ================= */
 
   function initProfile() {
-    var user = API.find("users", state.user.id);
+    var user = API.currentUser() || API.find("users", state.user.id);
+    if (!user) return;
     A.$("#profile-name").textContent = user.name;
     A.$("#profile-role").textContent = A.roleLabel(user.role) + (user.class ? " · " + user.class : "");
     A.$("#profile-email").textContent = user.email;
@@ -79,15 +80,35 @@
         A.setFieldError(form.querySelector('[name="name"]'), "Họ tên tối thiểu 3 ký tự.");
         return;
       }
-      API.update("users", user.id, {
+
+      var button = form.querySelector('button[type="submit"]');
+      if (button) {
+        button.disabled = true;
+        button.textContent = "Đang lưu…";
+      }
+
+      API.updateProfile({
         name: v.name,
         class: v.class,
         phone: v.phone,
         studentCode: v.studentCode
+      }).then(function () {
+        API.logActivity(v.name + " cập nhật hồ sơ cá nhân");
+        A.toast("success", "Đã lưu hồ sơ", "Thông tin cá nhân đã được cập nhật trên máy chủ.");
+        setTimeout(function () { location.reload(); }, 700);
+      }).catch(function (err) {
+        var fields = (err && err.fields) || {};
+        if (fields.name) {
+          A.setFieldError(form.querySelector('[name="name"]'), fields.name);
+        } else {
+          A.toast("error", "Không lưu được hồ sơ", (err && err.message) || "Máy chủ từ chối yêu cầu.");
+        }
+      }).finally(function () {
+        if (button) {
+          button.disabled = false;
+          button.textContent = "Lưu thay đổi";
+        }
       });
-      API.logActivity(v.name + " cập nhật hồ sơ cá nhân");
-      A.toast("success", "Đã lưu hồ sơ", "Thông tin cá nhân của bạn đã được cập nhật.");
-      setTimeout(function () { location.reload(); }, 700);
     });
   }
 
@@ -111,28 +132,137 @@
       });
     });
 
-    var roleSelect = A.$("#settings-role");
-    if (roleSelect) {
-      roleSelect.value = API.role();
-      roleSelect.addEventListener("change", function () { A.setRole(roleSelect.value); });
+    var passwordForm = A.$("#password-form");
+    if (passwordForm && window.AgriAuth) {
+      window.AgriAuth.bindPasswordToggles(passwordForm);
+      window.AgriAuth.bindStrength("sec-new", "sec-strength");
+
+      passwordForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        A.clearErrors(passwordForm);
+
+        var current = passwordForm.querySelector('[name="currentPassword"]');
+        var next = passwordForm.querySelector('[name="newPassword"]');
+        var confirm = passwordForm.querySelector('[name="confirm"]');
+        var problems = [];
+
+        if (!current.value) {
+          A.setFieldError(current, "Nhập mật khẩu hiện tại.");
+          problems.push(current);
+        }
+        if (!next.value) {
+          A.setFieldError(next, "Nhập mật khẩu mới.");
+          problems.push(next);
+        } else if (next.value.length < 8 || !/[^\d\s]/.test(next.value) || !/\d/.test(next.value)) {
+          A.setFieldError(next, "Tối thiểu 8 ký tự, có chữ và số.");
+          problems.push(next);
+        } else if (next.value === current.value) {
+          A.setFieldError(next, "Mật khẩu mới phải khác mật khẩu hiện tại.");
+          problems.push(next);
+        }
+        if (confirm.value !== next.value) {
+          A.setFieldError(confirm, "Mật khẩu nhập lại không khớp.");
+          problems.push(confirm);
+        }
+        if (problems.length) {
+          problems[0].focus();
+          return;
+        }
+
+        var button = A.$("#password-submit");
+        if (button) {
+          button.disabled = true;
+          button.textContent = "Đang cập nhật…";
+        }
+
+        window.AgriAuth.changePassword(current.value, next.value).then(function () {
+          A.toast("success", "Đã đổi mật khẩu", "Các phiên đăng nhập khác đã bị đăng xuất.");
+          passwordForm.reset();
+          next.dispatchEvent(new Event("input"));
+          renderSession();
+        }).catch(function (err) {
+          if (err && err.status === 401) {
+            location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop()));
+            return;
+          }
+          var fields = (err && err.fields) || {};
+          if (fields.currentPassword) {
+            A.setFieldError(current, fields.currentPassword);
+            current.focus();
+          } else if (fields.newPassword) {
+            A.setFieldError(next, fields.newPassword);
+            next.focus();
+          } else {
+            A.toast("error", "Không đổi được mật khẩu", (err && err.message) || "Máy chủ từ chối yêu cầu.");
+          }
+        }).finally(function () {
+          if (button) {
+            button.disabled = false;
+            button.textContent = "Cập nhật mật khẩu";
+          }
+        });
+      });
+    }
+
+    renderSession();
+    if (API.refreshSession) {
+      API.refreshSession().then(renderSession).catch(function () { /* giữ thông tin đang có */ });
+    }
+
+    var logoutBtn = A.$("#logout-btn");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", function () {
+        A.confirm({
+          title: "Đăng xuất khỏi thiết bị này?",
+          message: "Phiên đăng nhập hiện tại sẽ kết thúc. Bạn cần đăng nhập lại bằng email hoặc tên tài khoản.",
+          confirmText: "Đăng xuất", danger: true
+        }).then(function (ok) {
+          if (ok) A.logout();
+        });
+      });
     }
 
     var resetBtn = A.$("#reset-demo");
     if (resetBtn) {
       resetBtn.addEventListener("click", function () {
         A.confirm({
-          title: "Khôi phục dữ liệu mẫu?",
-          message: "Toàn bộ thay đổi bạn tạo (nhật ký, mùa vụ, bài nộp, tài khoản mới) sẽ bị xóa và nạp lại db.json gốc.",
+          title: "Khôi phục dữ liệu học tập mẫu?",
+          message: "Nhật ký, mùa vụ và bài nộp tạo trên trình duyệt này sẽ trở về dữ liệu mẫu. Tài khoản trên máy chủ trung tâm không bị ảnh hưởng.",
           confirmText: "Khôi phục dữ liệu", danger: true
         }).then(function (ok) {
           if (!ok) return;
           API.reset().then(function () {
-            A.toast("success", "Đã khôi phục", "Dữ liệu mẫu đã được nạp lại.");
+            A.toast("success", "Đã khôi phục", "Dữ liệu học tập mẫu đã được nạp lại, tài khoản giữ nguyên.");
             setTimeout(function () { location.reload(); }, 700);
           });
         });
       });
     }
+  }
+
+  function renderSession() {
+    var host = A.$("#session-info");
+    if (!host) return;
+
+    var info = API.session();
+    var session = info && info.session;
+    if (!session) {
+      host.innerHTML = '<div class="list-row"><span class="ico">◔</span><span class="grow">' +
+        "<strong>Không có phiên máy chủ</strong><span>Đăng nhập lại để đồng bộ trạng thái.</span></span></div>";
+      return;
+    }
+
+    var row = function (icon, title, value) {
+      return '<div class="list-row"><span class="ico" aria-hidden="true">' + icon + "</span>" +
+        '<span class="grow"><strong>' + title + "</strong><span>" + A.esc(value) + "</span></span></div>";
+    };
+
+    host.innerHTML =
+      row("◔", "Bắt đầu phiên", A.formatDateTime(session.createdAt)) +
+      row("⌛", "Hết hạn", A.formatDateTime(session.expiresAt)) +
+      row("☰", "Ghi nhớ đăng nhập", session.remember ? "Có · phiên 30 ngày" : "Không · phiên 12 giờ") +
+      row("↻", "Hoạt động gần nhất", A.formatDateTime(session.lastSeenAt)) +
+      row("★", "Đăng nhập trước đó", info.lastLoginAt ? A.formatDateTime(info.lastLoginAt) : "Chưa ghi nhận");
   }
 
   /* ================= THÔNG BÁO ================= */

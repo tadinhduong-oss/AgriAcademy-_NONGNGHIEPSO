@@ -1,6 +1,7 @@
 /* =========================================================
-   api.js – Mock API (localStorage + db.json, chuẩn JSON Server)
-   Dùng được cả khi mở qua http(s) và khi mở trực tiếp file://
+   api.js – Dữ liệu học tập cục bộ + tài khoản từ máy chủ trung tâm
+   - Tài khoản/phiên đăng nhập do backend (JWT + SQLite) quản lý.
+   - Dữ liệu bài giảng, mùa vụ, nhật ký… vẫn là dữ liệu mẫu cục bộ.
    ========================================================= */
 (function () {
   "use strict";
@@ -9,10 +10,8 @@
   var DB_URL = new URL("../db.json", scriptUrl).href;
 
   var DB_KEY = "agriacademy.db.v1";
-  var ROLE_KEY = "agriacademy.role.v1";
-  var ROLES = ["guest", "student", "teacher", "admin"];
-  var DEFAULT_ROLE = "student";
-  var DEMO_ACCOUNT = { student: "u1", teacher: "u4", admin: "u5" };
+  var LEGACY_ROLE_KEY = "agriacademy.role.v1";
+  var LEGACY_SESSION_KEY = "agriacademy.session.v1";
   var COLLECTIONS = [
     "users", "crops", "seasons", "lessons", "cropJournals",
     "pests", "exercises", "submissions", "diagnoses",
@@ -21,6 +20,8 @@
 
   var db = null;
   var readyPromise = null;
+  var authUser = null;
+  var serverInfo = null;
 
   function clone(value) {
     return JSON.parse(JSON.stringify(value));
@@ -34,6 +35,10 @@
     return (prefix || "x") + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   }
 
+  function authClient() {
+    return window.AgriAuth && location.protocol !== "file:" ? window.AgriAuth : null;
+  }
+
   /* ---------- Chuẩn hoá & nạp dữ liệu ---------- */
 
   function normalize(raw) {
@@ -41,16 +46,18 @@
     COLLECTIONS.forEach(function (name) {
       out[name] = Array.isArray(raw[name]) ? raw[name] : [];
     });
-    // Bỏ trường mật khẩu còn sót từ phiên bản có đăng nhập
     out.users.forEach(function (user) { delete user.password; });
     out.meta = raw.meta || { version: 1, seededAt: nowISO() };
     return out;
   }
 
+  var CURRICULUM_REV = 2;
+  var CURRICULUM_FIELDS = ["order", "sourceId", "relation"];
+
   function mergeSeed(stored, seed) {
-    // Bổ sung bản ghi mới từ db.json mà không ghi đè dữ liệu người dùng đã tạo
     var merged = normalize(stored);
     COLLECTIONS.forEach(function (name) {
+      if (name === "users") return; // tài khoản luôn lấy từ máy chủ
       var existing = merged[name];
       var seedRows = seed[name] || [];
       seedRows.forEach(function (row) {
@@ -60,6 +67,19 @@
       if (!existing.length) merged[name] = clone(seedRows);
     });
     merged.meta = Object.assign({}, seed.meta || {}, stored.meta || {});
+
+    // Bản lưu cũ chưa có nhóm giáo trình: đồng bộ thứ tự và phân loại bài giảng một lần.
+    if (merged.meta.curriculumRev !== CURRICULUM_REV && Array.isArray(seed.lessons)) {
+      merged.lessons.forEach(function (lesson) {
+        var fresh = seed.lessons.find(function (row) { return String(row.id) === String(lesson.id); });
+        if (!fresh) return;
+        CURRICULUM_FIELDS.forEach(function (field) {
+          if (fresh[field] === undefined) delete lesson[field];
+          else lesson[field] = fresh[field];
+        });
+      });
+      merged.meta.curriculumRev = CURRICULUM_REV;
+    }
     return merged;
   }
 
@@ -74,7 +94,9 @@
 
   function persist() {
     try {
-      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      var payload = Object.assign({}, db);
+      payload.users = []; // không lưu danh sách tài khoản trên trình duyệt
+      localStorage.setItem(DB_KEY, JSON.stringify(payload));
     } catch (err) {
       console.warn("[AgriAPI] Không ghi được localStorage:", err);
     }
@@ -85,21 +107,24 @@
     return window.AGRI_SEED ? normalize(clone(window.AGRI_SEED)) : null;
   }
 
-  function bootstrap() {
+  function loadLocal() {
     var stored = readStored();
     var seed = seedFromGlobal();
     try {
-      localStorage.removeItem("agriacademy.session.v1");
+      localStorage.removeItem(LEGACY_SESSION_KEY);
+      localStorage.removeItem(LEGACY_ROLE_KEY);
     } catch (err) { /* bỏ qua */ }
 
     if (stored) {
-      db = seed ? mergeSeed(stored, seed) : normalize(stored);
+      db = (seed ? mergeSeed(stored, seed) : normalize(stored));
+      db.users = [];
       persist();
       return Promise.resolve(db);
     }
 
     if (seed) {
       db = seed;
+      db.users = [];
       persist();
       return Promise.resolve(db);
     }
@@ -111,6 +136,7 @@
       })
       .then(function (json) {
         db = normalize(json);
+        db.users = [];
         persist();
         return db;
       })
@@ -119,6 +145,57 @@
         db = normalize({});
         return db;
       });
+  }
+
+  function applyLocalUser(user) {
+    if (!user || !user.id) return;
+    db.users = db.users || [];
+    var index = db.users.findIndex(function (row) { return String(row.id) === String(user.id); });
+    if (index >= 0) db.users[index] = Object.assign({}, db.users[index], clone(user));
+    else db.users.push(clone(user));
+  }
+
+  function loadSession() {
+    var client = authClient();
+    if (!client) {
+      authUser = null;
+      serverInfo = null;
+      return Promise.resolve();
+    }
+    return client.me()
+      .then(function (me) {
+        if (!me || !me.user) {
+          authUser = null;
+          serverInfo = null;
+          db.users = [];
+          return null;
+        }
+        authUser = me.user;
+        serverInfo = me;
+        return client.directory()
+          .then(function (users) {
+            db.users = Array.isArray(users) ? users.map(clone) : [];
+            applyLocalUser(authUser);
+          })
+          .catch(function () {
+            db.users = [];
+            applyLocalUser(authUser);
+          });
+      })
+      .catch(function (err) {
+        console.warn("[AgriAPI] Không xác thực được phiên đăng nhập:", err && err.message);
+        authUser = null;
+        serverInfo = null;
+        db.users = [];
+      });
+  }
+
+  function bootstrap() {
+    return loadLocal().then(function () {
+      return loadSession();
+    }).then(function () {
+      return db;
+    });
   }
 
   function ready() {
@@ -131,7 +208,7 @@
     return db;
   }
 
-  /* ---------- CRUD ---------- */
+  /* ---------- CRUD dữ liệu cục bộ ---------- */
 
   function list(collection, filter) {
     var rows = data()[collection] || [];
@@ -148,6 +225,9 @@
   }
 
   function insert(collection, record) {
+    if (collection === "users") {
+      throw new Error("Tài khoản được tạo qua API quản trị: AgriAuth.adminCreateUser().");
+    }
     if (!COLLECTIONS.includes(collection)) throw new Error("Bộ sưu tập không hợp lệ: " + collection);
     var idPrefix = collection === "cropJournals" ? "j" : collection.slice(0, 1);
     var row = Object.assign({}, record);
@@ -158,6 +238,8 @@
   }
 
   function update(collection, id, patch) {
+    if (collection === "users") return updateUser(id, patch);
+
     var rows = data()[collection] || [];
     var index = rows.findIndex(function (r) { return String(r.id) === String(id); });
     if (index < 0) throw new Error("Không tìm thấy bản ghi " + id + " trong " + collection);
@@ -167,12 +249,122 @@
   }
 
   function remove(collection, id) {
+    if (collection === "users") return removeUser(id);
+
     var rows = data()[collection] || [];
     var index = rows.findIndex(function (r) { return String(r.id) === String(id); });
     if (index < 0) return false;
     rows.splice(index, 1);
     persist();
     return true;
+  }
+
+  /* ---------- Tài khoản qua máy chủ trung tâm ---------- */
+
+  function updateUser(id, patch) {
+    var client = authClient();
+    var previous = find("users", id);
+
+    if (!client || !authUser) {
+      return Promise.reject(new Error("Cần đăng nhập và máy chủ trung tâm để cập nhật tài khoản."));
+    }
+
+    var call;
+    if (String(id) === String(authUser.id)) {
+      call = client.updateProfile(patch);
+    } else if (authUser.role === "admin") {
+      call = client.adminUpdateUser(id, patch);
+    } else {
+      return Promise.reject(new Error("Bạn không có quyền cập nhật tài khoản khác."));
+    }
+
+    // Cập nhật lạc quan để giao diện phản hồi ngay, hoàn tác nếu máy chủ từ chối.
+    if (previous) applyLocalUser(Object.assign({}, previous, patch, { id: previous.id }));
+    persist();
+
+    var promise = call.then(function (result) {
+      var user = result && result.user ? result.user : result;
+      if (user) {
+        applyLocalUser(user);
+        if (String(authUser.id) === String(user.id)) authUser = Object.assign({}, authUser, user);
+        persist();
+      }
+      return clone(user || previous);
+    }).catch(function (err) {
+      if (previous) {
+        applyLocalUser(previous);
+        persist();
+      }
+      if (window.Agri && window.Agri.toast) {
+        window.Agri.toast("error", "Không lưu được thay đổi", err.message || "Máy chủ từ chối yêu cầu.");
+      }
+      throw err;
+    });
+
+    // Tránh unhandled rejection khi nơi gọi không cần chờ kết quả.
+    promise.catch(function () { /* đã hiển thị toast */ });
+    return promise;
+  }
+
+  function removeUser(id) {
+    var client = authClient();
+    if (!client || !authUser || authUser.role !== "admin") {
+      return Promise.reject(new Error("Chỉ quản trị viên mới được xóa tài khoản."));
+    }
+    return client.adminDeleteUser(id).then(function (result) {
+      var index = (db.users || []).findIndex(function (row) { return String(row.id) === String(id); });
+      if (index >= 0) db.users.splice(index, 1);
+      persist();
+      return result;
+    });
+  }
+
+  function updateProfile(patch) {
+    var client = authClient();
+    if (!client || !authUser) {
+      return Promise.reject(new Error("Cần đăng nhập để cập nhật hồ sơ."));
+    }
+    return client.updateProfile(patch).then(function (result) {
+      var user = result.user;
+      applyLocalUser(user);
+      authUser = Object.assign({}, authUser, user);
+      if (serverInfo) serverInfo.user = authUser;
+      persist();
+      return clone(user);
+    });
+  }
+
+  function refreshSession() {
+    var client = authClient();
+    if (!client) return Promise.resolve(null);
+    return client.me().then(function (me) {
+      if (!me) {
+        authUser = null;
+        serverInfo = null;
+        return null;
+      }
+      authUser = me.user;
+      serverInfo = me;
+      applyLocalUser(authUser);
+      return clone(me);
+    });
+  }
+
+  function currentUser() {
+    if (!authUser) return null;
+    return find("users", authUser.id) || clone(authUser);
+  }
+
+  function role() {
+    return authUser ? authUser.role : "guest";
+  }
+
+  function session() {
+    return serverInfo ? clone(serverInfo) : null;
+  }
+
+  function loggedIn() {
+    return !!authUser;
   }
 
   function logActivity(text) {
@@ -183,36 +375,9 @@
     localStorage.removeItem(DB_KEY);
     db = null;
     readyPromise = null;
+    authUser = null;
+    serverInfo = null;
     return ready();
-  }
-
-  /* ---------- Vai trò trải nghiệm ---------- */
-
-  function role() {
-    try {
-      var stored = localStorage.getItem(ROLE_KEY);
-      return ROLES.indexOf(stored) >= 0 ? stored : DEFAULT_ROLE;
-    } catch (err) {
-      return DEFAULT_ROLE;
-    }
-  }
-
-  function setRole(next) {
-    var value = ROLES.indexOf(next) >= 0 ? next : DEFAULT_ROLE;
-    try {
-      localStorage.setItem(ROLE_KEY, value);
-    } catch (err) { /* bỏ qua */ }
-    return value;
-  }
-
-  function currentUser() {
-    var wanted = role();
-    if (wanted === "guest") return null;
-    var preferred = find("users", DEMO_ACCOUNT[wanted]);
-    if (preferred && preferred.role === wanted && preferred.active !== false) return preferred;
-    var sameRole = where("users", function (u) { return u.role === wanted && u.active !== false; });
-    if (sameRole.length) return sameRole[0];
-    return where("users", function (u) { return u.active !== false; })[0] || null;
   }
 
   function notificationsFor(userId, includeGlobal) {
@@ -230,15 +395,19 @@
     insert: insert,
     update: update,
     remove: remove,
+    updateProfile: updateProfile,
+    refreshSession: refreshSession,
     reset: reset,
     role: role,
-    setRole: setRole,
     currentUser: currentUser,
+    session: session,
+    loggedIn: loggedIn,
     notificationsFor: notificationsFor,
     logActivity: logActivity,
     uid: uid,
     nowISO: nowISO,
     clone: clone,
+    hasServer: function () { return !!authClient(); },
     COLLECTIONS: COLLECTIONS
   };
 })();

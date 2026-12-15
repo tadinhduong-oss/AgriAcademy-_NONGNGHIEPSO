@@ -35,7 +35,7 @@
   /* ---------- Giới thiệu khóa học ---------- */
 
   function initOverview() {
-    var lessons = API.where("lessons", function (l) { return l.status === "published"; });
+    var lessons = A.orderedLessons(API.where("lessons", function (l) { return l.status === "published"; }));
     var crops = API.list("crops");
     var pests = API.where("pests", function (p) { return p.status === "approved"; });
     var exercises = API.where("exercises", function (e) { return e.status === "published"; });
@@ -49,9 +49,11 @@
     var preview = A.$("#overview-lessons");
     if (preview) {
       preview.innerHTML = lessons.slice(0, 4).map(function (lesson) {
+        var sub = (lesson.lessonNumber ? "Bài " + lesson.lessonNumber + " · " : "") +
+          lesson.topic + " · " + lesson.durationMin + " phút";
         return '<li class="list-row"><span class="ico" aria-hidden="true">▤</span>' +
           '<span class="grow"><strong>' + A.esc(lesson.title) + "</strong><span>" +
-          A.esc(lesson.topic) + " · " + lesson.durationMin + " phút</span></span>" +
+          A.esc(sub) + "</span></span>" +
           '<span class="badge badge--success">Công khai</span></li>';
       }).join("");
     }
@@ -186,7 +188,7 @@
 
       var actions = '<button class="btn btn--ghost" type="button" data-close>Đóng</button>' +
         (crop.name === "Cà chua" ? '<a class="btn btn--ghost" href="visitor-tomato-growth.html">🍅 Xem mô phỏng sinh trưởng</a>' : "") +
-        '<a class="btn btn--primary" href="student-pest-diagnose.html?crop=' + crop.id + '" data-role-jump="student">Chẩn đoán sâu bệnh</a>';
+        '<a class="btn btn--primary" href="student-pest-diagnose.html?crop=' + crop.id + '">Chẩn đoán sâu bệnh</a>';
 
       var modal = A.openModal({
         title: glyph(crop) + " " + crop.name,
@@ -244,7 +246,7 @@
         '<div class="flex-between mb-2"><div><h2 class="mb-0">' + A.esc(crop.name) + " · " + A.esc(season.region) + "</h2>" +
         '<p class="small muted" style="margin:2px 0 0">Khung thời gian ' + A.formatDate(startBound) + " – " + A.formatDate(endBound) +
         " · " + phases.length + " giai đoạn</p></div>" +
-        '<a class="btn btn--ghost btn--sm" href="student-season-calendar.html?crop=' + crop.id + '" data-role-jump="student">Mở lịch tương tác</a></div>' +
+        '<a class="btn btn--ghost btn--sm" href="student-season-calendar.html?crop=' + crop.id + '">Mở lịch tương tác</a></div>' +
         '<div class="table-wrap"><table class="table"><thead><tr><th>Giai đoạn</th><th>Từ ngày</th><th>Đến ngày</th><th>Việc cần làm</th></tr></thead><tbody>' +
         phases.map(function (p) {
           return "<tr><td>" + A.badge(A.phaseLabel(p.phase), "success") + "</td><td class=\"num\">" +

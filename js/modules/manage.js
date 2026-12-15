@@ -34,12 +34,11 @@
     var keyword = (A.$("#lesson-search").value || "").trim().toLowerCase();
     var statusFilter = A.$("#lesson-status").value;
 
-    var rows = API.list("lessons").sort(function (a, b) { return (a.order || 0) - (b.order || 0); })
-      .filter(function (l) {
-        if (statusFilter && l.status !== statusFilter) return false;
-        if (!keyword) return true;
-        return (l.title + " " + l.topic + " " + l.summary).toLowerCase().indexOf(keyword) >= 0;
-      });
+    var rows = API.list("lessons").filter(function (l) {
+      if (statusFilter && l.status !== statusFilter) return false;
+      if (!keyword) return true;
+      return (l.title + " " + l.topic + " " + l.summary).toLowerCase().indexOf(keyword) >= 0;
+    });
 
     A.$("#lesson-count").textContent = rows.length + " bài giảng";
 
@@ -53,20 +52,20 @@
       return;
     }
 
-    host.innerHTML = rows.map(function (lesson) {
-      var badge = lesson.status === "published" ? A.badge("Đã xuất bản", "success") : A.badge("Bản nháp", "muted");
-      return '<div class="manage-row">' +
-        '<span class="order-badge">' + (lesson.order || "–") + "</span>" +
-        '<div class="info"><strong>' + A.esc(lesson.title) + "</strong>" +
-        "<span>" + A.esc(lesson.topic) + " · " + lesson.durationMin + " phút · cập nhật " + A.formatDate(lesson.updatedAt) + "</span></div>" +
-        badge +
-        '<div class="row-actions">' +
-        '<button class="btn btn--ghost btn--sm" type="button" data-edit="' + lesson.id + '">Sửa</button>' +
-        '<button class="btn btn--ghost btn--sm" type="button" data-toggle="' + lesson.id + '">' +
-        (lesson.status === "published" ? "Ẩn" : "Xuất bản") + "</button>" +
-        '<button class="btn btn--danger btn--sm" type="button" data-del="' + lesson.id + '">Xóa</button>' +
-        "</div></div>";
+    var grouped = A.groupLessons(rows);
+    var html = grouped.groups.map(function (g) {
+      return groupHead(g.label, g.title, g.lessons.length + " bài") +
+        g.lessons.map(lessonRow).join("") +
+        (g.related.length
+          ? groupHead("Liên quan", g.label + " · ngoài giáo trình", g.related.length + " bài", "manage-group--sub") +
+            g.related.map(lessonRow).join("")
+          : "");
     }).join("");
+    if (grouped.other.lessons.length) {
+      html += groupHead("Khác", grouped.other.title, grouped.other.lessons.length + " bài", "manage-group--sub") +
+        grouped.other.lessons.map(lessonRow).join("");
+    }
+    host.innerHTML = html;
 
     A.$$("[data-edit]", host).forEach(function (b) {
       b.addEventListener("click", function () { openLessonEditor(b.dataset.edit); });
@@ -77,6 +76,32 @@
     A.$$("[data-del]", host).forEach(function (b) {
       b.addEventListener("click", function () { deleteLesson(b.dataset.del); });
     });
+  }
+
+  function groupHead(label, title, countText, extraClass) {
+    return '<div class="manage-group' + (extraClass ? " " + extraClass : "") + '">' +
+      '<span class="manage-group__label">' + A.esc(label) + "</span>" +
+      "<strong>" + A.esc(title) + "</strong>" +
+      '<span class="small muted">' + A.esc(countText) + "</span></div>";
+  }
+
+  function lessonRow(lesson) {
+    var stateBadge = lesson.status === "published" ? A.badge("Đã xuất bản", "success") : A.badge("Bản nháp", "muted");
+    var marker = lesson.lessonNumber
+      ? '<span class="order-badge">' + lesson.lessonNumber + "</span>"
+      : '<span class="order-badge order-badge--muted" aria-hidden="true">' + (lesson.relation === "related" ? "↳" : "•") + "</span>";
+    var pages = A.sourcePages(lesson.source);
+    var meta = (pages ? pages + " · " : "") + lesson.topic + " · " + lesson.durationMin +
+      " phút · cập nhật " + A.formatDate(lesson.updatedAt);
+    return '<div class="manage-row">' + marker +
+      '<div class="info"><strong>' + A.esc(lesson.title) + "</strong><span>" + A.esc(meta) + "</span></div>" +
+      stateBadge +
+      '<div class="row-actions">' +
+      '<button class="btn btn--ghost btn--sm" type="button" data-edit="' + lesson.id + '">Sửa</button>' +
+      '<button class="btn btn--ghost btn--sm" type="button" data-toggle="' + lesson.id + '">' +
+      (lesson.status === "published" ? "Ẩn" : "Xuất bản") + "</button>" +
+      '<button class="btn btn--danger btn--sm" type="button" data-del="' + lesson.id + '">Xóa</button>' +
+      "</div></div>";
   }
 
   function toggleLesson(id) {
@@ -116,9 +141,9 @@
       }).join("") + "</select></div>" +
       '<div class="field"><label for="l-duration">Thời lượng (phút)</label>' +
       '<input class="input" id="l-duration" type="number" min="5" max="120" value="' + (lesson ? lesson.durationMin : 20) + '"></div>' +
-      '<div class="field"><label for="l-order">Thứ tự</label>' +
+      '<div class="field"><label for="l-order">Thứ tự trong nhóm</label>' +
       '<input class="input" id="l-order" type="number" min="1" max="99" value="' +
-      (lesson ? lesson.order : API.list("lessons").length + 1) + '"></div>' +
+      (lesson ? lesson.order : API.list("lessons").filter(function (l) { return !l.sourceId; }).length + 1) + '"></div>' +
       '<div class="field"><label for="l-status">Trạng thái</label>' +
       '<select class="select" id="l-status"><option value="draft"' + (lesson && lesson.status === "draft" ? " selected" : "") +
       '>Bản nháp</option><option value="published"' + (lesson && lesson.status === "published" ? " selected" : "") +

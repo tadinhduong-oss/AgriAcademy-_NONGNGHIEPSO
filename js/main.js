@@ -240,6 +240,7 @@
     teacher: [
       { label: "Giảng dạy", items: [
         { page: "teacher-dashboard", href: "teacher-dashboard.html", icon: "▦", text: "Tổng quan lớp" },
+        { page: "classes", href: "classes.html", icon: "❑", text: "Quản lý lớp học" },
         { page: "teacher-lesson-manage", href: "teacher-lesson-manage.html", icon: "▤", text: "Quản lý bài giảng" },
         { page: "teacher-crop-manage", href: "teacher-crop-manage.html", icon: "❧", text: "Quản lý cây trồng" },
         { page: "teacher-exercise-build", href: "teacher-exercise-build.html", icon: "✎", text: "Xây dựng bài tập" },
@@ -254,6 +255,7 @@
     admin: [
       { label: "Quản trị", items: [
         { page: "admin-dashboard", href: "admin-dashboard.html", icon: "▦", text: "Tổng quan hệ thống" },
+        { page: "classes", href: "classes.html", icon: "❑", text: "Quản lý lớp học" },
         { page: "admin-user-management", href: "admin-user-management.html", icon: "☷", text: "Người dùng" },
         { page: "admin-pest-management", href: "admin-pest-management.html", icon: "◎", text: "Thư viện sâu bệnh" }
       ] },
@@ -286,6 +288,9 @@
     "student-pest-diagnose": "student-pest-diagnose.html",
     "student-exercise-do": "student-exercise-do.html",
     "teacher-dashboard": "teacher-dashboard.html",
+    "classes": "classes.html",
+    "class-detail": "class-detail.html",
+    "student-profile": "student-profile.html",
     "teacher-lesson-manage": "teacher-lesson-manage.html",
     "teacher-crop-manage": "teacher-crop-manage.html",
     "teacher-exercise-build": "teacher-exercise-build.html",
@@ -316,26 +321,29 @@
       .filter(Boolean);
   }
 
-  function switchRole(next) {
-    API.setRole(next);
-    var allowed = allowedRoles();
-    var canStay = !allowed.length || allowed.indexOf("guest") >= 0 ||
-      allowed.indexOf(next) >= 0 || next === "admin";
-    var onErrorPage = document.body.dataset.page === "403";
-    if (canStay && !onErrorPage) {
-      location.reload();
+  function logout() {
+    var done = function () { location.replace("login.html?logout=1"); };
+    if (window.AgriAuth) {
+      window.AgriAuth.logout().then(done).catch(done);
     } else {
-      location.href = homeFor(next);
+      done();
     }
-  }
-
-  /* ---------- Khung giao diện ---------- */
+  }  /* ---------- Khung giao diện ---------- */
 
   function renderTopbar(user) {
     var topbar = $("#topbar");
     if (!topbar) return;
     var unread = user ? API.notificationsFor(user.id).filter(function (n) { return !n.read; }).length : 0;
     var brandHref = user ? homeFor(user.role) : "../index.html";
+    var accountArea = user
+      ? ('<a class="icon-btn" href="notifications.html" aria-label="Thông báo' + (unread ? " (" + unread + " chưa đọc)" : "") + '">◔' +
+        (unread ? '<span class="dot"></span>' : "") + "</a>" +
+        '<button class="topbar__user" id="user-chip" aria-haspopup="menu" aria-expanded="false">' +
+        '<span class="avatar">' + escapeHtml(initials(user.name)) + "</span>" +
+        '<span class="uname">' + escapeHtml(user.name) + "</span></button>")
+      : ('<div class="topbar__auth">' +
+        '<a class="btn btn--ghost btn--sm" href="login.html">Đăng nhập</a>' +
+        '<a class="btn btn--primary btn--sm" href="register.html">Đăng ký</a></div>');
 
     topbar.innerHTML =
       '<button class="icon-btn nav-toggle" id="nav-toggle" aria-label="Mở menu" aria-expanded="false" style="display:none">☰</button>' +
@@ -344,23 +352,7 @@
       '<div class="topbar__search"><span class="icon" aria-hidden="true">⌕</span>' +
       '<label class="visually-hidden" for="global-search">Tìm kiếm cây trồng, sâu bệnh, bài giảng</label>' +
       '<input id="global-search" type="search" placeholder="Tìm cây trồng, sâu bệnh, bài giảng…" autocomplete="off"></div>' +
-      '<div class="topbar__right">' +
-      '<label class="role-switch"><span class="visually-hidden">Vai trò trải nghiệm</span>' +
-      '<select id="role-switch" aria-label="Chọn vai trò trải nghiệm">' +
-      ["guest", "student", "teacher", "admin"].map(function (key) {
-        return '<option value="' + key + '"' + ((user ? user.role : "guest") === key ? " selected" : "") + ">" +
-          escapeHtml(roleLabel(key)) + "</option>";
-      }).join("") + "</select></label>" +
-      (user ?
-        '<a class="icon-btn" href="notifications.html" aria-label="Thông báo' + (unread ? " (" + unread + " chưa đọc)" : "") + '">◔' +
-        (unread ? '<span class="dot"></span>' : "") + "</a>" +
-        '<button class="topbar__user" id="user-chip" aria-haspopup="menu" aria-expanded="false">' +
-        '<span class="avatar">' + escapeHtml(initials(user.name)) + "</span>" +
-        '<span class="uname">' + escapeHtml(user.name) + "</span></button>"
-        :
-        ""
-      ) +
-      "</div>";
+      '<div class="topbar__right">' + accountArea + "</div>";
 
     var search = $("#global-search");
     if (search) {
@@ -370,11 +362,6 @@
         if (!q) return;
         location.href = "visitor-crop-library.html?q=" + encodeURIComponent(q);
       });
-    }
-
-    var roleSelect = $("#role-switch");
-    if (roleSelect) {
-      roleSelect.addEventListener("change", function () { switchRole(roleSelect.value); });
     }
 
     if (user) {
@@ -389,7 +376,9 @@
         ACCOUNT_ITEMS.map(function (item) {
           return '<a role="menuitem" href="' + item.href + '"><span aria-hidden="true">' + item.icon + "</span>" +
             escapeHtml(item.text) + "</a>";
-        }).join("");
+        }).join("") +
+        '<button type="button" role="menuitem" class="danger" data-action="logout">' +
+        '<span aria-hidden="true">⏻</span>Đăng xuất</button>';
 
       document.body.appendChild(menu);
 
@@ -402,7 +391,13 @@
         menu.hidden = true;
         chip.setAttribute("aria-expanded", "false");
       });
-      menu.addEventListener("click", function (event) { event.stopPropagation(); });
+      menu.addEventListener("click", function (event) {
+        event.stopPropagation();
+        if (event.target.closest('[data-action="logout"]')) {
+          menu.hidden = true;
+          logout();
+        }
+      });
     }
   }
 
@@ -480,7 +475,8 @@
     var here = location.pathname.split("/").pop() || "index.html";
 
     if (!user) {
-      location.replace("../index.html");
+      var next = here + location.search;
+      location.replace("login.html?next=" + encodeURIComponent(next));
       return false;
     }
     if (allowed.indexOf(user.role) < 0 && user.role !== "admin") {
@@ -488,13 +484,6 @@
       return false;
     }
     return true;
-  }
-
-  function bindRoleJumps() {
-    document.addEventListener("click", function (event) {
-      var link = event.target.closest ? event.target.closest("[data-role-jump]") : null;
-      if (link) API.setRole(link.dataset.roleJump);
-    });
   }
 
   function mountShell() {
@@ -522,6 +511,7 @@
 
   function clearErrors(form) {
     $$(".field.has-error", form).forEach(function (f) { f.classList.remove("has-error"); });
+    $$(".field__error", form).forEach(function (hint) { hint.textContent = ""; });
   }
 
   function formValues(form) {
@@ -554,6 +544,75 @@
     });
   }
 
+  /* ---------- Giáo trình & thứ tự bài giảng ---------- */
+
+  var LESSON_GROUPS = [
+    { id: "lua", title: "Kỹ thuật canh tác lúa" },
+    { id: "ca-chua", title: "Kỹ thuật trồng và chăm sóc cây cà chua – TS. Trần Thị Huyền" },
+    { id: "ngo", title: "Tài liệu đào tạo nghề kỹ thuật trồng ngô – Sở NN&PTNT Quảng Trị" },
+    { id: "ca-phe", title: "Kỹ thuật tái canh cây cà phê" },
+    { id: "huu-co", title: "Giáo trình Nông nghiệp hữu cơ" }
+  ];
+
+  function byLessonOrder(a, b) {
+    return (a.order || 0) - (b.order || 0) || String(a.title).localeCompare(String(b.title), "vi");
+  }
+
+  function lessonRelation(lesson) {
+    return lesson.relation === "textbook" || lesson.relation === "related" ? lesson.relation : "outside";
+  }
+
+  function groupLessons(rows) {
+    var groups = LESSON_GROUPS.map(function (g, i) {
+      return { id: g.id, label: "Giáo trình " + (i + 1), title: g.title, lessons: [], related: [] };
+    });
+    var other = { id: "khac", label: "Khác", title: "Bài giảng ngoài giáo trình", lessons: [], related: [] };
+    var byId = {};
+    groups.forEach(function (g) { byId[g.id] = g; });
+
+    (rows || []).forEach(function (row) {
+      var lesson = Object.assign({}, row);
+      var relation = lessonRelation(lesson);
+      var group = byId[lesson.sourceId];
+      if (relation === "textbook" && group) {
+        lesson.relation = "textbook";
+        group.lessons.push(lesson);
+      } else if (relation === "related" && group) {
+        lesson.relation = "related";
+        group.related.push(lesson);
+      } else {
+        lesson.relation = "outside";
+        other.lessons.push(lesson);
+      }
+    });
+
+    var number = 0;
+    groups.forEach(function (g) {
+      g.lessons.sort(byLessonOrder).forEach(function (lesson) { lesson.lessonNumber = ++number; });
+      g.related.sort(byLessonOrder);
+    });
+    other.lessons.sort(byLessonOrder);
+
+    return {
+      groups: groups.filter(function (g) { return g.lessons.length || g.related.length; }),
+      other: other,
+      total: number
+    };
+  }
+
+  function orderedLessons(rows) {
+    var grouped = groupLessons(rows);
+    var out = [];
+    grouped.groups.forEach(function (g) { out = out.concat(g.lessons, g.related); });
+    return out.concat(grouped.other.lessons);
+  }
+
+  function sourcePages(source) {
+    var text = String(source || "");
+    var at = text.lastIndexOf(", ");
+    return at >= 0 ? text.slice(at + 2) : "";
+  }
+
   /* ---------- Xuất ---------- */
 
   window.Agri = {
@@ -575,18 +634,21 @@
     confirm: confirmAction,
     emptyState: emptyState,
     homeFor: homeFor,
-    setRole: switchRole,
+    logout: logout,
     mountShell: mountShell,
     pageFiles: PAGE_FILES,
     setFieldError: setFieldError,
     clearErrors: clearErrors,
     formValues: formValues,
     bindTabs: bindTabs,
-    toDate: toDate
+    toDate: toDate,
+    LESSON_GROUPS: LESSON_GROUPS,
+    groupLessons: groupLessons,
+    orderedLessons: orderedLessons,
+    sourcePages: sourcePages
   };
 
   document.addEventListener("DOMContentLoaded", function () {
-    bindRoleJumps();
     if (document.body.dataset.shell === "none") return;
     mountShell();
   });

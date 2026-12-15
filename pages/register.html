@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tạo tài khoản AgriAcademy để học bài giảng, quản lý lịch mùa vụ và nhật ký cây trồng.">
+  <title>Đăng ký tài khoản · AgriAcademy</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body class="auth-body" data-page="register" data-shell="none">
+
+  <div class="auth">
+    <section class="auth__art" aria-hidden="true">
+      <a class="topbar__brand" href="../index.html">
+        <span class="brand-mark">🌿</span><span class="brand-text">AgriAcademy</span>
+      </a>
+      <div>
+        <span class="hero__eyebrow">Bắt đầu vụ mùa của bạn</span>
+        <h1>Một tài khoản cho toàn bộ hành trình học nông nghiệp.</h1>
+        <p>Tạo tài khoản miễn phí để lưu bài giảng đã học, lịch mùa vụ, nhật ký chăm sóc và kết quả bài tập của riêng bạn.</p>
+        <div class="auth__points">
+          <div class="auth__point"><span class="ico">✎</span><span>Ghi nhật ký cây trồng và theo dõi tiến độ theo từng mùa vụ.</span></div>
+          <div class="auth__point"><span class="ico">◎</span><span>Chẩn đoán sâu bệnh dựa trên thư viện đã được kiểm duyệt.</span></div>
+          <div class="auth__point"><span class="ico">☷</span><span>Tài khoản do máy chủ trung tâm quản lý, dùng được trên mọi thiết bị.</span></div>
+        </div>
+      </div>
+      <div class="auth__foot">© 2026 AgriAcademy · CSE122 – BTL-31</div>
+    </section>
+
+    <section class="auth__panel">
+      <div class="auth__card auth__card--wide">
+        <a class="auth__brand auth__mobile-brand" href="../index.html">
+          <span class="brand-mark">🌿</span><span>AgriAcademy</span>
+        </a>
+
+        <div class="auth-card__head">
+          <h1>Tạo tài khoản</h1>
+          <p class="sub">Tài khoản mới được tạo với vai trò Sinh viên.</p>
+        </div>
+
+        <div class="auth-alert" id="auth-alert" role="alert" hidden>
+          <span class="auth-alert__ico" id="auth-alert-ico">!</span>
+          <span id="auth-alert-text"></span>
+        </div>
+
+        <form id="register-form" novalidate>
+          <div class="field">
+            <label for="register-name">Họ và tên <span class="req">*</span></label>
+            <input class="input" id="register-name" name="name" type="text" autocomplete="name"
+                   placeholder="Nguyễn Văn An">
+            <span class="field__error" role="alert"></span>
+          </div>
+
+          <div class="field">
+            <label for="register-username">Tên tài khoản <span class="req">*</span></label>
+            <input class="input" id="register-username" name="username" type="text"
+                   autocomplete="username" autocapitalize="none" spellcheck="false"
+                   placeholder="vd: nguyenvanan">
+            <span class="field__hint">2–32 ký tự: chữ thường, số, dấu chấm, gạch dưới hoặc gạch ngang. Dùng để đăng nhập.</span>
+            <span class="field__error" role="alert"></span>
+          </div>
+
+          <div class="field">
+            <label for="register-email">Email <span class="req">*</span></label>
+            <input class="input" id="register-email" name="email" type="email" autocomplete="email"
+                   placeholder="ban@truong.edu.vn">
+            <span class="field__error" role="alert"></span>
+          </div>
+
+          <div class="field">
+            <label for="register-password">Mật khẩu <span class="req">*</span></label>
+            <div class="password-field">
+              <input class="input" id="register-password" name="password" type="password"
+                     autocomplete="new-password" placeholder="Tối thiểu 8 ký tự, có chữ và số">
+              <button class="password-toggle" type="button" data-toggle-password="register-password"
+                      aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+            </div>
+            <div class="auth-strength" id="register-strength" data-score="0" aria-live="polite">
+              <div class="auth-strength__bars"><i></i><i></i><i></i><i></i></div>
+              <div class="auth-strength__label">Độ mạnh: Chưa nhập</div>
+            </div>
+            <span class="field__error" role="alert"></span>
+          </div>
+
+          <div class="field">
+            <label for="register-confirm">Nhập lại mật khẩu <span class="req">*</span></label>
+            <div class="password-field">
+              <input class="input" id="register-confirm" name="confirm" type="password"
+                     autocomplete="new-password" placeholder="Nhập lại mật khẩu">
+              <button class="password-toggle" type="button" data-toggle-password="register-confirm"
+                      aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+            </div>
+            <span class="field__error" role="alert"></span>
+          </div>
+
+          <div class="field" style="margin-top:2px">
+            <label class="check" for="register-terms">
+              <input type="checkbox" id="register-terms" name="terms">
+              <span>Tôi đồng ý với quy định sử dụng và chính sách bảo mật của AgriAcademy.</span>
+            </label>
+            <span class="field__error" role="alert"></span>
+          </div>
+
+          <button class="btn btn--primary btn--block btn--lg" type="submit" id="register-submit">Tạo tài khoản</button>
+        </form>
+
+        <p class="auth__alt">Đã có tài khoản? <a href="login.html">Đăng nhập</a></p>
+      </div>
+    </section>
+  </div>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/data/static-db.js"></script>
+  <script src="../js/static-mode.js"></script>
+  <script src="../js/auth-pages.js"></script>
+</body>
+</html>

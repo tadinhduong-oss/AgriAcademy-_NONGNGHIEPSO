@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/modules.css">
   <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/auth.css">
 </head>
 <body data-page="settings" data-role="student,teacher,admin">
 
@@ -24,7 +25,7 @@
         <div class="page-head">
           <div>
             <h1>Cài đặt</h1>
-            <p class="sub">Tùy chỉnh thông báo, vai trò trải nghiệm và dữ liệu demo.</p>
+            <p class="sub">Quản lý thông báo, mật khẩu và phiên đăng nhập của bạn.</p>
           </div>
         </div>
 
@@ -50,34 +51,75 @@
           </div>
         </section>
 
-        <section class="card mb-2" aria-labelledby="role-title">
+        <section class="card mb-2" aria-labelledby="security-title">
           <div class="card__head">
             <div>
-              <h2 id="role-title" style="font-size:1.05rem">Vai trò trải nghiệm</h2>
-              <p class="card__hint">Không cần đăng nhập — đổi vai trò để xem giao diện và quyền tương ứng.</p>
+              <h2 id="security-title" style="font-size:1.05rem">Bảo mật tài khoản</h2>
+              <p class="card__hint">Mật khẩu được băm bằng scrypt và lưu trên máy chủ trung tâm.</p>
             </div>
           </div>
-          <div class="setting-row">
-            <div class="info"><strong>Vai trò hiện tại</strong><span>Khách, sinh viên, giảng viên hoặc quản trị viên.</span></div>
-            <select class="select" id="settings-role" aria-label="Chọn vai trò trải nghiệm">
-              <option value="guest">Khách</option>
-              <option value="student">Sinh viên</option>
-              <option value="teacher">Giảng viên</option>
-              <option value="admin">Quản trị viên</option>
-            </select>
+
+          <form id="password-form" novalidate>
+            <div class="form-grid">
+              <div class="field full">
+                <label for="sec-current">Mật khẩu hiện tại <span class="req">*</span></label>
+                <div class="password-field">
+                  <input class="input" id="sec-current" name="currentPassword" type="password" autocomplete="current-password">
+                  <button class="password-toggle" type="button" data-toggle-password="sec-current"
+                          aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+                </div>
+                <span class="field__error" role="alert"></span>
+              </div>
+              <div class="field">
+                <label for="sec-new">Mật khẩu mới <span class="req">*</span></label>
+                <div class="password-field">
+                  <input class="input" id="sec-new" name="newPassword" type="password" autocomplete="new-password">
+                  <button class="password-toggle" type="button" data-toggle-password="sec-new"
+                          aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+                </div>
+                <div class="auth-strength" id="sec-strength" data-score="0" aria-live="polite">
+                  <div class="auth-strength__bars"><i></i><i></i><i></i><i></i></div>
+                  <div class="auth-strength__label">Độ mạnh: Chưa nhập</div>
+                </div>
+                <span class="field__error" role="alert"></span>
+              </div>
+              <div class="field">
+                <label for="sec-confirm">Nhập lại mật khẩu mới <span class="req">*</span></label>
+                <div class="password-field">
+                  <input class="input" id="sec-confirm" name="confirm" type="password" autocomplete="new-password">
+                  <button class="password-toggle" type="button" data-toggle-password="sec-confirm"
+                          aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+                </div>
+                <span class="field__error" role="alert"></span>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn--primary" type="submit" id="password-submit">Cập nhật mật khẩu</button>
+              <a class="btn btn--link" href="forgot-password.html">Quên mật khẩu?</a>
+            </div>
+          </form>
+
+          <div class="divider"></div>
+
+          <h3 style="font-size:.95rem;margin:0 0 10px">Phiên đăng nhập hiện tại</h3>
+          <div class="list-clean" id="session-info">
+            <div class="list-row"><span class="ico">◔</span><span class="grow"><strong>Đang tải…</strong><span>Thông tin phiên đăng nhập</span></span></div>
+          </div>
+          <div class="form-actions" style="border-top:0;padding-top:12px">
+            <button class="btn btn--ghost" type="button" id="logout-btn">Đăng xuất khỏi thiết bị này</button>
           </div>
         </section>
 
         <section class="card" aria-labelledby="data-title">
           <div class="card__head">
             <div>
-              <h2 id="data-title" style="font-size:1.05rem">Dữ liệu demo</h2>
-              <p class="card__hint">Dữ liệu mock lưu trong localStorage của trình duyệt.</p>
+              <h2 id="data-title" style="font-size:1.05rem">Dữ liệu học tập</h2>
+              <p class="card__hint">Bài giảng, mùa vụ và nhật ký mẫu lưu trong trình duyệt. Tài khoản không bị ảnh hưởng.</p>
             </div>
           </div>
           <div class="callout callout--danger">
             <span class="ico" aria-hidden="true">!</span>
-            <span><strong>Vùng nguy hiểm:</strong> khôi phục dữ liệu mẫu sẽ xóa toàn bộ thay đổi bạn đã tạo trên trình duyệt này.</span>
+            <span><strong>Vùng nguy hiểm:</strong> khôi phục dữ liệu mẫu sẽ xóa các thay đổi học tập trên trình duyệt này. Tài khoản và mật khẩu vẫn được giữ trên máy chủ.</span>
           </div>
           <div class="form-actions" style="border-top:0;padding-top:10px">
             <button class="btn btn--danger" type="button" id="reset-demo">Khôi phục dữ liệu mẫu</button>
@@ -89,6 +131,9 @@
   </div>
 
   <script src="../js/data/seed.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/data/static-db.js"></script>
+  <script src="../js/static-mode.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/main.js"></script>
   <script src="../js/modules/account.js"></script>

@@ -396,6 +396,37 @@
 .manage-row .info span { font-size: 0.78rem; color: var(--ink-500); }
 .manage-row .row-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 
+.manage-row .order-badge--muted { background: var(--canvas-alt); color: var(--ink-500); }
+
+#lesson-manage-list .manage-row { margin-top: 8px; }
+
+.manage-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.manage-group:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+
+.manage-group__label {
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--green-50);
+  color: var(--green-800);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.manage-group strong { font-size: 0.9rem; color: var(--ink-900); }
+.manage-group--sub { border-top-style: dashed; }
+.manage-group--sub .manage-group__label { background: var(--canvas-alt); color: var(--ink-500); }
+
 .submission-card {
   border: 1px solid var(--line);
   border-radius: var(--r-md);

@@ -1,0 +1,275 @@
+/* =========================================================
+   auth.css – Trang đăng nhập / đăng ký / khôi phục mật khẩu
+   Bổ sung cho các thành phần .auth trong style.css
+   ========================================================= */
+
+.auth-body {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(214, 158, 46, 0.12), transparent 38%),
+    radial-gradient(circle at 88% 92%, rgba(63, 145, 66, 0.16), transparent 42%),
+    var(--canvas);
+}
+
+.auth__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--green-900);
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.auth__brand:hover { text-decoration: none; }
+
+.auth__mobile-brand { display: none; margin-bottom: 22px; }
+
+.auth__card--wide { width: min(460px, 100%); }
+
+.auth-card__head { margin-bottom: 20px; }
+
+.auth-card__head h1 { margin-bottom: 4px; }
+
+.auth-card__head .sub { margin: 0; }
+
+/* ---------- Alert ---------- */
+
+.auth-alert {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  padding: 11px 13px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin-bottom: 18px;
+  background: var(--canvas-alt);
+  color: var(--ink-700);
+}
+
+.auth-alert[hidden] { display: none; }
+
+.auth-alert__ico {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-top: 1px;
+  background: rgba(20, 54, 31, 0.08);
+}
+
+.auth-alert--error {
+  border-color: #f3c7c7;
+  background: var(--red-100);
+  color: #8f2424;
+}
+
+.auth-alert--error .auth-alert__ico { background: rgba(197, 48, 48, 0.14); }
+
+.auth-alert--success {
+  border-color: #bfe3c2;
+  background: var(--green-50);
+  color: var(--green-800);
+}
+
+.auth-alert--success .auth-alert__ico { background: rgba(46, 125, 50, 0.14); }
+
+.auth-alert--info {
+  border-color: #c9dcf3;
+  background: var(--sky-100);
+  color: #1f4d7e;
+}
+
+.auth-alert--info .auth-alert__ico { background: rgba(43, 108, 176, 0.14); }
+
+.auth-alert a { font-weight: 600; text-decoration: underline; }
+
+/* ---------- Password field ---------- */
+
+.password-field { position: relative; }
+
+.password-field .input { padding-right: 66px; }
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--green-700);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.password-toggle:hover { background: var(--green-50); }
+
+.password-toggle:focus-visible { outline: 2px solid var(--green-600); outline-offset: 1px; }
+
+/* ---------- Strength meter ---------- */
+
+.auth-strength {
+  display: grid;
+  gap: 5px;
+  margin-top: 7px;
+  font-size: 0.76rem;
+  color: var(--ink-500);
+}
+
+.auth-strength__bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+
+.auth-strength__bars i {
+  display: block;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--line);
+  transition: background 0.18s ease;
+}
+
+.auth-strength[data-score="1"] .auth-strength__bars i:nth-child(-n+1) { background: var(--red-600); }
+.auth-strength[data-score="2"] .auth-strength__bars i:nth-child(-n+2) { background: var(--amber-500); }
+.auth-strength[data-score="3"] .auth-strength__bars i:nth-child(-n+3) { background: var(--green-500); }
+.auth-strength[data-score="4"] .auth-strength__bars i { background: var(--green-700); }
+
+.auth-strength__label { font-weight: 600; }
+
+/* ---------- Meta / links ---------- */
+
+.auth__meta .check { color: var(--ink-700); }
+
+.auth__meta a { font-size: 0.84rem; font-weight: 600; }
+
+.auth__alt a { font-weight: 700; }
+
+.auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 18px;
+  color: var(--ink-500);
+}
+
+.auth-back:hover { color: var(--green-700); text-decoration: none; }
+
+/* ---------- Demo accounts ---------- */
+
+.auth-demo {
+  margin-top: 20px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-md);
+  padding: 10px 13px;
+  font-size: 0.8rem;
+  color: var(--ink-500);
+  background: var(--canvas-alt);
+}
+
+.auth-demo summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink-700);
+  list-style: none;
+}
+
+.auth-demo summary::-webkit-details-marker { display: none; }
+
+.auth-demo summary::after { content: " +"; font-weight: 700; }
+
+.auth-demo[open] summary::after { content: " –"; }
+
+.auth-demo__grid {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 0.78rem;
+}
+
+.auth-demo__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--line-soft);
+  padding-bottom: 5px;
+}
+
+.auth-demo__row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.auth-demo__row code { background: var(--paper); padding: 1px 5px; }
+
+.auth-demo__pass { color: var(--green-700); font-weight: 700; }
+
+/* ---------- Reset link box ---------- */
+
+.auth-reset-link {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: var(--r-md);
+  border: 1px solid #bfe3c2;
+  background: var(--green-50);
+  font-size: 0.82rem;
+  word-break: break-all;
+}
+
+.auth-reset-link a {
+  display: inline-block;
+  margin-top: 6px;
+  font-weight: 700;
+}
+
+/* ---------- Button loading ---------- */
+
+.btn.is-loading {
+  position: relative;
+  color: transparent !important;
+  pointer-events: none;
+}
+
+.btn.is-loading::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #fff;
+  animation: auth-spin 0.7s linear infinite;
+}
+
+.btn--ghost.is-loading::after {
+  border-color: rgba(27, 94, 32, 0.2);
+  border-top-color: var(--green-700);
+}
+
+@keyframes auth-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 980px) {
+  .auth__panel { padding: 28px 18px 36px; }
+  .auth__mobile-brand { display: inline-flex; }
+  .auth__card { padding: 26px 22px 24px; }
+  .auth__art { display: none; }
+}
+
+@media (max-width: 560px) {
+  .auth__panel { padding: 18px 12px 28px; align-items: flex-start; }
+  .auth__card { padding: 22px 18px; border-radius: var(--r-md); }
+  .auth__card h1 { font-size: 1.32rem; }
+  .auth__meta { flex-wrap: wrap; }
+  .auth__meta a { margin-left: auto; }
+}
