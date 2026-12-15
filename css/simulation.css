@@ -1,0 +1,305 @@
+/* =========================================================
+   simulation.css – Trang Mô phỏng sinh trưởng & Kỹ thuật cây trồng
+   ========================================================= */
+
+.sim-page { max-width: 1400px; }
+.sim-title { font-size: 1.7rem; color: var(--green-900); margin: 4px 0 16px; letter-spacing: -0.01em; }
+
+/* ---------- Thẻ chọn cây ---------- */
+.sim-crops {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(118px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+}
+.sim-crop {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 12px 8px 12px;
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--paper); color: var(--ink-700);
+  font: inherit; text-align: center; cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease, background .15s ease;
+}
+.sim-crop:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); border-color: var(--green-500); }
+.sim-crop.is-active { border: 2px solid var(--green-600); background: var(--green-50); box-shadow: var(--shadow-sm); }
+.sim-crop__icon svg { width: 56px; height: 56px; display: block; filter: drop-shadow(0 3px 3px rgba(20, 54, 31, .18)); }
+.sim-crop strong { font-size: .9rem; color: var(--green-900); margin-top: 4px; }
+.sim-crop__group { font-size: .74rem; color: var(--ink-500); }
+.sim-crop__short { font-size: .74rem; color: var(--ink-500); line-height: 1.3; }
+
+/* ---------- Bố cục chính ---------- */
+.sim-main { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(320px, 1fr); gap: 18px; align-items: start; }
+.sim-main > * { min-width: 0; }
+.sim-stage-card { padding: 16px; }
+.sim-stage-title { font-size: 1.08rem; margin: 0 0 12px; color: var(--green-900); }
+
+/* ---------- Sân khấu mô phỏng ---------- */
+.sim-stage {
+  position: relative; overflow: hidden;
+  border-radius: var(--r-md);
+  aspect-ratio: 800 / 460;
+  background: #dfeedd;
+  box-shadow: inset 0 0 0 1px rgba(20, 54, 31, .08);
+}
+.sim-viewport { position: absolute; inset: 0; transition: transform .45s ease; }
+.sim-viewport.is-zoomed { transform: scale(1.7); }
+.sim-viewport svg { display: block; width: 100%; height: 100%; }
+
+.sim-sway { animation: simSway 7s ease-in-out infinite; transform-box: view-box; }
+.sim-rustle { animation: simRustle 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.sim-clouds { animation: simCloud 60s linear infinite; }
+.sim-rays { animation: simRays 6s ease-in-out infinite; }
+.sim-tape { stroke-dasharray: 20; animation: simTape 1.2s ease-out both; }
+@keyframes simSway { 0%, 100% { transform: rotate(-0.7deg); } 50% { transform: rotate(0.7deg); } }
+@keyframes simRustle { 0%, 100% { transform: rotate(-2.2deg) translateY(0); } 50% { transform: rotate(2deg) translateY(-1px); } }
+@keyframes simCloud { from { transform: translateX(-60px); } to { transform: translateX(160px); } }
+@keyframes simRays { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes simTape { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
+
+/* Điểm tương tác trên cây */
+.sim-hots { position: absolute; inset: 0; pointer-events: none; }
+.sim-hot {
+  position: absolute; width: 0; height: 0; padding: 0; border: 0; background: none;
+  pointer-events: auto; cursor: pointer; font: inherit;
+}
+.sim-hot__dot {
+  position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(255, 255, 255, .9); border: 3px solid rgba(255, 255, 255, .55);
+  box-shadow: 0 0 0 0 rgba(255, 255, 255, .7), 0 2px 6px rgba(0, 0, 0, .25);
+  animation: simPulse 2s ease-out infinite;
+}
+.sim-hot.is-active .sim-hot__dot { background: var(--green-600); border-color: #fff; }
+.sim-hot__lbl {
+  position: absolute; top: -52px; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 10px; border-radius: 10px;
+  background: rgba(255, 255, 255, .94); color: var(--ink-900);
+  font-size: .78rem; font-weight: 600; line-height: 1.15; text-align: left;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+  transition: transform .15s ease;
+}
+.sim-hot__lbl small { display: block; font-weight: 400; color: var(--ink-500); font-size: .7rem; }
+.sim-hot__ico { font-size: 1.05rem; }
+.sim-hot--l .sim-hot__lbl { right: 22px; }
+.sim-hot--r .sim-hot__lbl { left: 22px; }
+.sim-hot__lbl::after {
+  content: ""; position: absolute; top: 100%; width: 22px; height: 1.5px; background: rgba(255, 255, 255, .9);
+  transform-origin: 0 0;
+}
+.sim-hot--l .sim-hot__lbl::after { right: -14px; transform: rotate(60deg); }
+.sim-hot--r .sim-hot__lbl::after { left: -2px; transform: rotate(120deg); transform-origin: 0 0; }
+.sim-hot:hover .sim-hot__lbl, .sim-hot:focus-visible .sim-hot__lbl { transform: translateY(-2px); }
+.sim-hot.is-active .sim-hot__lbl { background: var(--green-700); color: #fff; }
+.sim-hot.is-active .sim-hot__lbl small { color: rgba(255, 255, 255, .8); }
+@keyframes simPulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .75), 0 2px 6px rgba(0, 0, 0, .25); }
+  70% { box-shadow: 0 0 0 14px rgba(255, 255, 255, 0), 0 2px 6px rgba(0, 0, 0, .25); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0), 0 2px 6px rgba(0, 0, 0, .25); }
+}
+
+/* Bảng công cụ */
+.sim-tools {
+  position: absolute; top: 12px; right: 12px;
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 6px; border-radius: 12px;
+  background: rgba(255, 255, 255, .55); backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
+}
+.sim-tools button {
+  display: flex; align-items: center; gap: 7px;
+  padding: 6px 10px; border: 1px solid rgba(20, 54, 31, .08); border-radius: 8px;
+  background: rgba(255, 255, 255, .92); color: var(--ink-700);
+  font: inherit; font-size: .78rem; text-align: left; cursor: pointer;
+}
+.sim-tools button:hover { background: #fff; border-color: var(--green-500); }
+.sim-tools button.is-active { background: var(--green-700); color: #fff; }
+
+.sim-corner { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 6px; }
+.sim-corner button {
+  width: 32px; height: 32px; border: 0; border-radius: 8px;
+  background: rgba(255, 255, 255, .9); color: var(--ink-700); font-size: 1rem; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+}
+.sim-corner button:hover { background: #fff; }
+
+.sim-daybadge {
+  position: absolute; left: 12px; top: 12px;
+  padding: 5px 12px 5px 6px; border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, .9); color: var(--ink-700);
+  font-size: .8rem; box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+}
+.sim-daybadge__day {
+  display: inline-block; padding: 2px 9px; margin-right: 4px; border-radius: var(--r-pill);
+  background: var(--green-700); color: #fff; font-weight: 700;
+}
+
+/* Hiệu ứng */
+.sim-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.sim-fx > span { position: absolute; }
+.sim-drop {
+  width: 5px; height: 11px; margin-left: -2px;
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  background: linear-gradient(#bfe6ff, #3d9be0);
+  opacity: 0;
+  animation: simFall 1.1s ease-in forwards;
+}
+.sim-splash {
+  width: 22px; height: 6px; margin: -3px 0 0 -11px; border-radius: 50%;
+  border: 2px solid rgba(80, 170, 230, .8);
+  animation: simSplash .7s ease-out forwards;
+}
+.sim-granule {
+  width: 5px; height: 5px; margin-left: -2px; border-radius: 50%;
+  background: #8d5a2b; opacity: 0;
+  animation: simFall .9s ease-in forwards;
+}
+.sim-granule--w { background: #f5f1e6; box-shadow: 0 0 0 1px rgba(0, 0, 0, .1); }
+.sim-leaf {
+  width: 10px; height: 6px; border-radius: 50%; background: #5a9c3c; opacity: 0;
+  animation: simLeafFall 1.6s ease-in forwards;
+}
+.sim-ring {
+  width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, .95);
+  animation: simRing .9s ease-out forwards;
+}
+.sim-pop {
+  font-size: 34px; margin: -24px 0 0 -18px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .3));
+  animation: simPop 1.4s ease-out forwards;
+}
+@keyframes simFall {
+  0% { opacity: 0; transform: translateY(-10px); }
+  12% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(var(--fall, 200px)); }
+}
+@keyframes simSplash { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes simLeafFall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift, 30px), var(--fall, 200px)) rotate(540deg); }
+}
+@keyframes simRing { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes simPop {
+  0% { transform: scale(.3) translateY(0); opacity: 0; }
+  25% { transform: scale(1.15) translateY(-10px); opacity: 1; }
+  70% { transform: scale(1) translateY(-16px); opacity: 1; }
+  100% { transform: scale(.9) translateY(-28px); opacity: 0; }
+}
+
+/* ---------- Dòng thời gian ---------- */
+.sim-timeline { padding: 14px 4px 4px; }
+.sim-timeline__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sim-timeline__head strong { color: var(--ink-900); font-size: .95rem; }
+.sim-timeline__ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sim-icon-btn {
+  width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--paper); color: var(--green-800); cursor: pointer; font-size: .85rem;
+}
+.sim-icon-btn:hover { border-color: var(--green-500); }
+#sim-speed { width: 80px; accent-color: var(--green-600); }
+
+.sim-track { position: relative; margin: 16px 6px 0; height: 18px; }
+.sim-track input[type="range"] {
+  position: absolute; inset: 0; width: 100%; margin: 0;
+  -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; z-index: 2;
+}
+.sim-track input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 6px;
+  background: linear-gradient(90deg, var(--green-600) var(--p, 0%), #dfe5df var(--p, 0%));
+}
+.sim-track input[type="range"]::-moz-range-track { height: 6px; border-radius: 6px; background: #dfe5df; }
+.sim-track input[type="range"]::-moz-range-progress { height: 6px; border-radius: 6px; background: var(--green-600); }
+.sim-track input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%;
+  background: #fff; border: 3px solid var(--green-600); box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+}
+.sim-track input[type="range"]::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid var(--green-600);
+}
+.sim-track__dots { position: absolute; left: 0; right: 0; top: 50%; pointer-events: none; z-index: 1; }
+.sim-track__dots span {
+  position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+  background: #fff; border: 2px solid #cfd8cf;
+}
+.sim-track__dots span.is-done { background: var(--green-600); border-color: var(--green-600); }
+
+.sim-ms { position: relative; height: 46px; margin: 8px 6px 0; }
+.sim-ms__item {
+  position: absolute; top: 0; transform: translateX(-50%);
+  width: 18%; text-align: center; font-size: .72rem; color: var(--ink-500); line-height: 1.25;
+}
+.sim-ms__item:first-child { transform: none; text-align: left; }
+.sim-ms__item:last-child { transform: translateX(-100%); text-align: right; }
+.sim-ms__item b { display: block; color: var(--ink-700); font-size: .78rem; }
+.sim-ms__item.is-done b { color: var(--green-700); }
+
+/* ---------- Bảng thông tin ---------- */
+.sim-info { padding: 18px 18px 16px; }
+.sim-info__head { display: flex; gap: 12px; align-items: flex-start; }
+.sim-info__icon svg { width: 54px; height: 54px; display: block; }
+.sim-info h2 { font-size: 1.08rem; margin: 2px 0 6px; color: var(--green-900); letter-spacing: .01em; }
+.sim-info h2 em { font-weight: 400; color: var(--ink-500); text-transform: none; }
+.sim-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.sim-tag { padding: 3px 9px; border-radius: var(--r-pill); font-size: .74rem; background: var(--green-50); color: var(--green-800); }
+.sim-tag--amber { background: var(--amber-100); color: var(--amber-600); }
+.sim-tag--clay { background: var(--clay-100); color: var(--clay-600); }
+.sim-tag--sky { background: var(--sky-100); color: var(--sky-600); }
+.sim-h { font-size: .92rem; margin: 16px 0 6px; color: var(--ink-900); }
+.sim-h--caps { text-transform: uppercase; letter-spacing: .02em; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.sim-traits { margin: 0; padding-left: 18px; font-size: .84rem; color: var(--ink-700); }
+.sim-traits li { margin-bottom: 4px; }
+.sim-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); margin-top: 4px; }
+.sim-tab {
+  padding: 9px 6px; border: 0; border-bottom: 2px solid transparent; background: none;
+  font: inherit; font-size: .84rem; color: var(--ink-500); cursor: pointer;
+}
+.sim-tab:hover { color: var(--green-700); }
+.sim-tab.is-active { color: var(--green-800); font-weight: 600; border-bottom-color: var(--green-600); background: var(--green-50); }
+.sim-tabpanel { padding-top: 10px; }
+.sim-label { font-weight: 700; font-size: .84rem; margin: 8px 0 2px; color: var(--ink-900); }
+.sim-text { margin: 0; font-size: .84rem; color: var(--ink-700); }
+.sim-progress { margin: 0; padding-left: 18px; font-size: .84rem; color: var(--ink-500); }
+.sim-progress li { margin-bottom: 3px; transition: color .2s ease; }
+.sim-progress li.is-done { color: var(--ink-900); }
+.sim-progress li.is-current b { color: var(--green-700); }
+.sim-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.sim-kpi { padding: 8px 10px; border-radius: var(--r-sm); background: var(--canvas-alt); border: 1px solid var(--line-soft); }
+.sim-kpi span { display: block; font-size: .72rem; color: var(--ink-500); }
+.sim-kpi b { font-size: .98rem; color: var(--green-900); }
+.sim-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.sim-note { margin: 10px 0 0; font-size: .74rem; color: var(--ink-400); }
+
+/* Toàn màn hình */
+.sim-stage-card:fullscreen { background: var(--paper); padding: 20px; overflow: auto; display: flex; flex-direction: column; justify-content: center; }
+.sim-stage-card:fullscreen .sim-stage { max-height: 78vh; aspect-ratio: 800 / 460; margin: 0 auto; width: min(100%, calc(78vh * 800 / 460)); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1180px) {
+  .sim-main { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .sim-title { font-size: 1.3rem; }
+  .sim-crops { grid-template-columns: repeat(8, 112px); }
+  .sim-stage-card { padding: 12px; }
+  .sim-stage { display: flex; flex-direction: column; aspect-ratio: auto; overflow: visible; background: none; box-shadow: none; }
+  .sim-viewport { position: relative; inset: auto; aspect-ratio: 800 / 460; overflow: hidden; border-radius: var(--r-md); background: #dfeedd; }
+  .sim-viewport.is-zoomed { transform: none; }
+  #sim-zoom { display: none; }   /* màn nhỏ: bỏ phóng to, khung đã chiếm hết bề ngang */
+  .sim-corner { bottom: auto; top: 8px; right: 8px; }
+  .sim-corner button { width: 28px; height: 28px; }
+  .sim-daybadge { left: 8px; top: 8px; font-size: .72rem; }
+  .sim-tools { position: static; order: 2; margin-top: 8px; flex-direction: row; flex-wrap: wrap; padding: 0; background: none; box-shadow: none; backdrop-filter: none; }
+  .sim-tools button { padding: 6px 9px; font-size: .76rem; }
+  .sim-hot__lbl { display: none; }
+  .sim-hot.is-active .sim-hot__lbl { display: inline-flex; font-size: .68rem; padding: 4px 7px; top: -36px; }
+  .sim-hot__lbl small { display: none; }
+  .sim-hot__dot { left: -8px; top: -8px; width: 16px; height: 16px; }
+  .sim-ms__item span { display: none; }
+  .sim-ms { height: 22px; }
+  .sim-kpis { grid-template-columns: 1fr 1fr; }
+}

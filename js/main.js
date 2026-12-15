@@ -219,7 +219,7 @@
 
   /* ---------- Điều hướng theo vai trò ---------- */
 
-  var TOMATO_NAV = { page: "visitor-tomato-growth", href: "visitor-tomato-growth.html", icon: "🍅", text: "Mô phỏng cà chua" };
+  var SIM_NAV = { page: "crop-simulation", href: "crop-simulation.html", icon: "🌳", text: "Mô phỏng cây trồng" };
 
   var NAV = {
     student: [
@@ -233,7 +233,7 @@
       ] },
       { label: "Khám phá", items: [
         { page: "visitor-crop-library", href: "visitor-crop-library.html", icon: "❧", text: "Thư viện cây trồng" },
-        TOMATO_NAV,
+        SIM_NAV,
         { page: "visitor-season-guide", href: "visitor-season-guide.html", icon: "☀", text: "Hướng dẫn mùa vụ" }
       ] }
     ],
@@ -248,7 +248,7 @@
       ] },
       { label: "Khám phá", items: [
         { page: "visitor-crop-library", href: "visitor-crop-library.html", icon: "❧", text: "Thư viện cây trồng" },
-        TOMATO_NAV,
+        SIM_NAV,
         { page: "visitor-season-guide", href: "visitor-season-guide.html", icon: "☀", text: "Hướng dẫn mùa vụ" }
       ] }
     ],
@@ -268,7 +268,7 @@
       { label: "Khám phá", items: [
         { page: "visitor-course-overview", href: "visitor-course-overview.html", icon: "▦", text: "Giới thiệu khóa học" },
         { page: "visitor-crop-library", href: "visitor-crop-library.html", icon: "❧", text: "Thư viện cây trồng" },
-        TOMATO_NAV,
+        SIM_NAV,
         { page: "visitor-season-guide", href: "visitor-season-guide.html", icon: "☀", text: "Hướng dẫn mùa vụ" }
       ] }
     ]
@@ -302,6 +302,7 @@
     "visitor-crop-library": "visitor-crop-library.html",
     "visitor-season-guide": "visitor-season-guide.html",
     "visitor-tomato-growth": "visitor-tomato-growth.html",
+    "crop-simulation": "crop-simulation.html",
     "profile": "profile.html",
     "settings": "settings.html",
     "notifications": "notifications.html"

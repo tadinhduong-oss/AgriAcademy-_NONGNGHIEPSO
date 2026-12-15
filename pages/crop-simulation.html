@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mô phỏng cây trồng · AgriAcademy</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/modules.css">
+  <link rel="stylesheet" href="../css/simulation.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="crop-simulation" data-role="guest">
+
+  <div class="app">
+    <header class="topbar" id="topbar"></header>
+    <div class="shell">
+      <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính"></aside>
+      <main class="main sim-page" id="main">
+        <h1 class="sim-title">Mô phỏng sinh trưởng &amp; Kỹ thuật cây trồng</h1>
+
+        <div class="sim-crops" id="sim-crops" role="tablist" aria-label="Chọn cây trồng"></div>
+
+        <div class="sim-main">
+          <section class="card sim-stage-card" id="sim-stage-card">
+            <h2 class="sim-stage-title" id="sim-stage-title">Phòng mô phỏng tương tác</h2>
+
+            <div class="sim-stage" id="sim-stage">
+              <div class="sim-viewport" id="sim-viewport">
+                <svg id="sim-svg" viewBox="0 0 800 460" role="img" aria-label="Hình mô phỏng cây trồng"></svg>
+                <div class="sim-hots" id="sim-hots"></div>
+                <div class="sim-fx" id="sim-fx" aria-hidden="true"></div>
+              </div>
+              <div class="sim-daybadge" id="sim-daybadge"></div>
+              <div class="sim-tools" id="sim-tools" aria-label="Công cụ"></div>
+              <div class="sim-corner">
+                <button type="button" id="sim-zoom" aria-label="Phóng to" title="Phóng to">＋</button>
+                <button type="button" id="sim-full" aria-label="Toàn màn hình" title="Toàn màn hình">⛶</button>
+              </div>
+            </div>
+
+            <div class="sim-timeline">
+              <div class="sim-timeline__head">
+                <strong id="sim-daylabel">Tiến trình thời gian</strong>
+                <div class="sim-timeline__ctrl">
+                  <button type="button" class="sim-icon-btn" id="sim-play" aria-label="Chạy">▶</button>
+                  <button type="button" class="sim-icon-btn" id="sim-skip" aria-label="Tới mốc tiếp theo">⏭</button>
+                  <label class="visually-hidden" for="sim-speed">Tốc độ</label>
+                  <input type="range" id="sim-speed" min="1" max="10" value="4" title="Tốc độ">
+                  <button type="button" class="btn btn--link btn--sm" id="sim-run">▷ Chạy mô phỏng thời gian</button>
+                </div>
+              </div>
+              <div class="sim-track">
+                <label class="visually-hidden" for="sim-range">Ngày mô phỏng</label>
+                <input type="range" id="sim-range" min="0" max="1000" step="1" value="0">
+                <div class="sim-track__dots" id="sim-dots"></div>
+              </div>
+              <div class="sim-ms" id="sim-ms"></div>
+            </div>
+          </section>
+
+          <aside class="card sim-info" id="sim-info" aria-live="polite"></aside>
+        </div>
+      </main>
+    </div>
+    <footer class="foot" id="foot"></footer>
+  </div>
+
+  <script src="../js/data/seed.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/data/static-db.js"></script>
+  <script src="../js/static-mode.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/modules/crop-sim-data.js"></script>
+  <script src="../js/modules/crop-sim-draw.js"></script>
+  <script src="../js/modules/crop-simulation.js"></script>
+</body>
+</html>
