@@ -303,3 +303,15 @@
   .sim-ms { height: 22px; }
   .sim-kpis { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- Cảnh ảnh thật ---------- */
+.sim-photo { animation: simBreath 16s ease-in-out infinite; transform-origin: 50% 88%; transform-box: view-box; }
+.sim-sunflicker { animation: simRays 5s ease-in-out infinite; mix-blend-mode: screen; }
+.sim-fallleaf { animation: simDrift 9s linear infinite; opacity: 0; transform-box: fill-box; transform-origin: center; }
+@keyframes simBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+@keyframes simDrift {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+  10% { opacity: .95; }
+  85% { opacity: .9; }
+  100% { opacity: 0; transform: translate(var(--dx, 40px), var(--dy, 220px)) rotate(420deg); }
+}

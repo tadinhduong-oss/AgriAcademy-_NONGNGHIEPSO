@@ -270,24 +270,67 @@
     }
 
     /* Bầu chiết */
-    if (o.layer && !o.layer.cut) {
-      var bx = anchors.bag[0], by = anchors.bag[1], r = 8.5 * sc, roots = "";
-      var nr = Math.round(o.layer.t * 14), R2 = rng(o.seed + 99);
-      for (var rr = 0; rr < nr; rr++) {
-        var ra = R2() * Math.PI * 2, rl = r * (0.45 + R2() * 0.5);
-        roots += el("path", { d: "M" + n1(bx) + " " + n1(by) + " q" + n1(Math.cos(ra + 0.5) * rl * 0.5) + " " + n1(Math.sin(ra + 0.5) * rl * 0.5) +
-          " " + n1(Math.cos(ra) * rl) + " " + n1(Math.sin(ra) * rl * 1.25), stroke: mix("#fff4de", "#b58a55", seg(o.layer.t, 0.6, 1)),
-          "stroke-width": 0.9, fill: "none" });
-      }
-      extra += '<g class="sim-bag">' + el("ellipse", { cx: bx, cy: by, rx: r, ry: r * 1.35, fill: "#8b6a45" }) +
-        el("ellipse", { cx: bx - r * 0.2, cy: by + r * 0.2, rx: r * 0.55, ry: r * 0.8, fill: "#6e5235" }) + roots +
-        el("ellipse", { cx: bx, cy: by, rx: r * 1.05, ry: r * 1.4, fill: "rgba(255,255,255,.16)", stroke: "rgba(255,255,255,.85)", "stroke-width": 1.1 }) +
-        el("line", { x1: bx - r * 0.7, y1: by - r * 1.25, x2: bx + r * 0.7, y2: by - r * 1.25, stroke: "#efe7d6", "stroke-width": 1.6 }) +
-        el("line", { x1: bx - r * 0.7, y1: by + r * 1.25, x2: bx + r * 0.7, y2: by + r * 1.25, stroke: "#efe7d6", "stroke-width": 1.6 }) + "</g>";
-    }
+    if (o.layer && !o.layer.cut) extra += layerBag(anchors.bag[0], anchors.bag[1], 8.5 * sc, o.layer.t, o.seed);
 
     var svg = '<g class="sim-sway" style="' + swayStyle(x0, y0, o.seed * 0.1) + '">' + wood + blobs + leaves + flowers + fruits + extra + "</g>";
     return { svg: svg, anchors: anchors, spread: P.len * S * 1.2 };
+  }
+
+  /* Bầu chiết: xơ dừa bọc nilon trong, rễ mọc dần theo t (0..1) */
+  function layerBag(bx, by, r, t, seed) {
+    var roots = "", nr = Math.round(t * 14), R2 = rng(seed + 99);
+    for (var i = 0; i < nr; i++) {
+      var ra = R2() * Math.PI * 2, rl = r * (0.45 + R2() * 0.5);
+      roots += el("path", { d: "M" + n1(bx) + " " + n1(by) + " q" + n1(Math.cos(ra + 0.5) * rl * 0.5) + " " + n1(Math.sin(ra + 0.5) * rl * 0.5) +
+        " " + n1(Math.cos(ra) * rl) + " " + n1(Math.sin(ra) * rl * 1.25), stroke: mix("#fff4de", "#b58a55", seg(t, 0.6, 1)),
+        "stroke-width": Math.max(0.9, r * 0.1), fill: "none" });
+    }
+    return '<g class="sim-bag">' + el("ellipse", { cx: bx, cy: by, rx: r, ry: r * 1.35, fill: "#8b6a45" }) +
+      el("ellipse", { cx: bx - r * 0.2, cy: by + r * 0.2, rx: r * 0.55, ry: r * 0.8, fill: "#6e5235" }) + roots +
+      el("ellipse", { cx: bx, cy: by, rx: r * 1.05, ry: r * 1.4, fill: "rgba(255,255,255,.16)", stroke: "rgba(255,255,255,.85)", "stroke-width": 1.1 }) +
+      el("line", { x1: bx - r * 0.7, y1: by - r * 1.25, x2: bx + r * 0.7, y2: by - r * 1.25, stroke: "#efe7d6", "stroke-width": 1.6 }) +
+      el("line", { x1: bx - r * 0.7, y1: by + r * 1.25, x2: bx + r * 0.7, y2: by + r * 1.25, stroke: "#efe7d6", "stroke-width": 1.6 }) + "</g>";
+  }
+
+  /* ---------- Cảnh dùng ảnh thật ----------
+     Ảnh nền + tán lá lay theo gió (lọc nhiễu động chỉ ở phần tán),
+     nắng nhấp nháy, lá rơi, và lớp phủ của kỹ thuật (bầu chiết…). */
+  function photoScene(crop, tech, t) {
+    var ph = crop.photo, a = ph.anchors, s = "";
+    var img = function (extra) {
+      return '<image href="' + ph.src + '" x="0" y="0" width="' + W + '" height="' + H + '" preserveAspectRatio="xMidYMid slice"' + (extra || "") + "/>";
+    };
+    s += "<defs>" +
+      '<filter id="sp-wind" x="-2%" y="-2%" width="104%" height="104%">' +
+      '<feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="2" seed="' + crop.seed + '" result="n">' +
+      '<animate attributeName="baseFrequency" dur="9s" values="0.018 0.03;0.021 0.034;0.018 0.03" repeatCount="indefinite"/></feTurbulence>' +
+      '<feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G">' +
+      '<animate attributeName="scale" dur="4.5s" values="3;7;3" repeatCount="indefinite"/></feDisplacementMap></filter>' +
+      '<linearGradient id="sp-canopy-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/>' +
+      '<stop offset="' + n1(ph.canopyBottom / H * 0.82) + '" stop-color="#fff"/><stop offset="' + n1(ph.canopyBottom / H) + '" stop-color="#000"/></linearGradient>' +
+      '<mask id="sp-canopy"><rect width="' + W + '" height="' + H + '" fill="url(#sp-canopy-fade)"/></mask>' +
+      '<radialGradient id="sp-sun" cx=".8" cy=".05" r=".6"><stop offset="0" stop-color="#fff6d0" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></radialGradient>' +
+      "</defs>";
+    s += '<g class="sim-photo">' + img() + '<g mask="url(#sp-canopy)">' + img(' filter="url(#sp-wind)"') + "</g></g>";
+    s += '<rect class="sim-sunflicker" width="' + W + '" height="' + H + '" fill="url(#sp-sun)"/>';
+
+    /* lá rơi */
+    var R = rng(crop.seed + 5), lv = "";
+    for (var i = 0; i < 6; i++) {
+      var lx = 150 + R() * 500, ly = 60 + R() * 120, dur = 7 + R() * 5;
+      lv += '<g class="sim-fallleaf" style="--dx:' + Math.round((R() - 0.3) * 120) + "px;--dy:" + Math.round(BY - ly) + "px;animation-duration:" + n1(dur) +
+        "s;animation-delay:" + n1(phase(dur, i * 1.7)) + 's">' + leaf(lx, ly, 5, 2.6, R() * 180, i % 2 ? "#7fae3c" : "#a7c94a") + "</g>";
+    }
+    s += lv;
+
+    var anchors = {};
+    Object.keys(a).forEach(function (k) { anchors[k] = a[k].slice(); });
+    if (tech.fx === "layering") {
+      var cutAt = tech.cutAt || 0.5;
+      if (t < cutAt) s += layerBag(a.bag[0], a.bag[1], 17, seg(t, 0, cutAt), crop.seed);
+      else s += el("ellipse", { cx: a.bag[0] - 12, cy: a.bag[1], rx: 3.2, ry: 2.4, fill: "#e3cf9f", stroke: "#8a6a3f", "stroke-width": 0.8 });
+    }
+    return { svg: s, anchors: anchors };
   }
 
   /* ---------- Cà chua ---------- */
@@ -542,6 +585,7 @@
   /* ---------- Vẽ một cảnh hoàn chỉnh ---------- */
   function scene(crop, tech, day) {
     var t = clamp(day / tech.total), fx = tech.fx, body = "", anchors = {}, bgKind = crop.scene;
+    if (crop.photo && (!crop.photo.techs || crop.photo.techs.indexOf(tech.key) >= 0)) return photoScene(crop, tech, t);
     var base = { x: BX, y: BY, scale: 1.3, prof: crop.prof, fruit: crop.fruit, seed: crop.seed, size: 1,
       flush: 0.12, flowers: 0, fruitN: crop.prof === "tea" ? 0 : 0.55, fruitSize: 1, ripe: 0.3 };
     var r;

@@ -11,6 +11,9 @@
     {
       key: "buoi", name: "Bưởi da xanh", sci: "Citrus maxima", group: "Cây ăn quả", short: "Chịu hạn, đất phù sa",
       prof: "citrus", seed: 11, scene: "orchard",
+      /* Ảnh thật: toạ độ điểm theo khung 800 × 460 */
+      photo: { src: "../assets/sim/buoi/cover.jpg", canopyBottom: 340,
+        anchors: { base: [392, 408], union: [366, 352], bag: [478, 296], prune: [285, 230], fruit: [441, 262], top: [397, 40], care: [470, 438] } },
       fruit: { shape: "round", r: 12, green: "#6fae3a", ripe: "#b9cf3c", count: 9 },
       tags: [["☀", "Ưa sáng mạnh", "amber"], ["🔥", "Chịu hạn khá", "clay"], ["💧", "Chống úng trung bình", "sky"]],
       traits: [
