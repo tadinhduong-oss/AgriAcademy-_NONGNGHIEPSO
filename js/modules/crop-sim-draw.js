@@ -295,12 +295,12 @@
   /* ---------- Cảnh dùng ảnh thật ----------
      Ảnh nền + tán lá lay theo gió (lọc nhiễu động chỉ ở phần tán),
      nắng nhấp nháy, lá rơi, và lớp phủ của kỹ thuật (bầu chiết…). */
-  function photoScene(crop, tech, t, op) {
+  function photoScene(crop, tech, t) {
     var ph = crop.photo, a = ph.anchors, s = "";
     var img = function (extra) {
       return '<image href="' + ph.src + '" x="0" y="0" width="' + W + '" height="' + H + '" preserveAspectRatio="xMidYMid slice"' + (extra || "") + "/>";
     };
-    s += defs() + "<defs>" +
+    s += "<defs>" +
       '<filter id="sp-wind" x="-2%" y="-2%" width="104%" height="104%">' +
       '<feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="2" seed="' + crop.seed + '" result="n">' +
       '<animate attributeName="baseFrequency" dur="9s" values="0.018 0.03;0.021 0.034;0.018 0.03" repeatCount="indefinite"/></feTurbulence>' +
@@ -325,164 +325,12 @@
 
     var anchors = {};
     Object.keys(a).forEach(function (k) { anchors[k] = a[k].slice(); });
-    var fx = tech.fx;
-    if (fx === "layering") s += photoLayering(crop, tech, t, op, anchors);
-    else if (fx === "prune") s += photoPrune(crop, t, op, anchors);
-    else if (fx === "graft") s += photoGraft(crop, tech, t, op, anchors);
+    if (tech.fx === "layering") {
+      var cutAt = tech.cutAt || 0.5;
+      if (t < cutAt) s += layerBag(a.bag[0], a.bag[1], 17, seg(t, 0, cutAt), crop.seed);
+      else s += el("ellipse", { cx: a.bag[0] - 12, cy: a.bag[1], rx: 3.2, ry: 2.4, fill: "#e3cf9f", stroke: "#8a6a3f", "stroke-width": 0.8 });
+    }
     return { svg: s, anchors: anchors };
-  }
-
-  /* ---------- Thao tác diễn ra trên ảnh ----------
-     op: số giây kể từ lúc bắt đầu thao tác (-1 = không diễn).
-     Hoạt cảnh dùng CSS; độ trễ âm theo op để vẽ lại không bị chạy lại từ đầu. */
-  var OP_LEN = 3.6;
-
-  function anim(name, delay, dur, op, extra) {
-    return 'style="animation:' + name + " " + dur + "s ease-out " + n1(delay - op) + 's both' + (extra ? ";" + extra : "") + '"';
-  }
-
-  function focusRing(x, y, r) {
-    return el("circle", { class: "sim-opfocus", cx: x, cy: y, r: r, fill: "rgba(255,255,255,.12)", stroke: "#fff", "stroke-width": 2.5, "stroke-dasharray": "7 5" });
-  }
-
-  function caption(steps, op) {
-    var s = "";
-    steps.forEach(function (st, i) {
-      var w = st[1].length * 6.6 + 34, x = W / 2 - w / 2;
-      s += '<g class="sim-opcap" ' + anim("opCaption", st[0], st[2], op) + ">" +
-        el("rect", { x: x, y: 52, width: w, height: 26, rx: 13, fill: "rgba(20,54,31,.86)" }) +
-        el("circle", { cx: x + 14, cy: 65, r: 8, fill: "#8fd16a" }) +
-        el("text", { x: x + 14, y: 69, "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: "#14361f" }, String(i + 1)) +
-        el("text", { x: x + 28, y: 69.5, "font-size": 12, fill: "#fff" }, st[1]) + "</g>";
-    });
-    return s;
-  }
-
-  function emoji(x, y, ch, size, attrs) {
-    return "<text x=\"" + n1(x) + "\" y=\"" + n1(y) + "\" font-size=\"" + size + "\" text-anchor=\"middle\" " + (attrs || "") + ">" + ch + "</text>";
-  }
-
-  /* Cành chiết: cụm lá vẽ cùng tông với ảnh */
-  function twig(x, y, len, leaves, seed) {
-    var R = rng(seed), s = el("path", { d: "M" + n1(x) + " " + n1(y) + " q" + n1(len * 0.4) + " " + n1(-len * 0.5) + " " + n1(len * 0.2) + " " + n1(-len),
-      stroke: "#6b4f32", "stroke-width": 3, fill: "none", "stroke-linecap": "round" });
-    for (var i = 0; i < leaves; i++) {
-      var tt = 0.35 + 0.65 * (i / Math.max(1, leaves - 1)), lx = x + len * 0.25 * tt + (i % 2 ? 9 : -9), ly = y - len * tt;
-      s += leaf(lx, ly, 11, 5, (i % 2 ? 30 : -30) + R() * 20 - 10, ["#3f7a2a", "#4f8f32", "#5c9e3a"][i % 3]);
-    }
-    return s;
-  }
-
-  function photoLayering(crop, tech, t, op, anchors) {
-    var a = anchors, bx = a.bag[0], by = a.bag[1], cutAt = tech.cutAt || 0.5, s = "";
-    var pot0 = [650, 434];
-    if (op >= 0 && op < OP_LEN) {
-      /* 1) dao khoanh vỏ, 2) bó xơ dừa, 3) bọc nilon và buộc dây */
-      s += '<g ' + anim("opFade", 0.2, 0.4, op) + ">" + el("ellipse", { cx: bx, cy: by, rx: 7, ry: 12, fill: "#ead9a8", stroke: "#b99a5e", "stroke-width": 1.4 }) + "</g>";
-      s += focusRing(bx, by, 44);
-      s += '<g class="sim-opknife" ' + anim("opKnife", 0, 1.2, op) + ">" + emoji(bx + 16, by - 6, "🔪", 38) + "</g>";
-      s += '<g class="sim-opgrow" ' + anim("opGrow", 1.2, 0.8, op) + ">" +
-        el("ellipse", { cx: bx, cy: by, rx: 22, ry: 30, fill: "#8b6a45" }) + el("ellipse", { cx: bx - 4, cy: by + 5, rx: 12, ry: 17, fill: "#6e5235" }) + "</g>";
-      s += '<g ' + anim("opFade", 2.1, 0.6, op) + ">" + layerBag(bx, by, 22, 0, crop.seed) + "</g>";
-      s += caption([[0, "Khoanh vỏ 2–3 cm, cạo sạch tượng tầng", 1.3], [1.2, "Bó xơ dừa ẩm quanh vết khoanh", 1.0], [2.1, "Bọc nilon, buộc chặt 2 đầu", 1.5]], op);
-      return s;
-    }
-    if (t < cutAt) return layerBag(bx, by, 22, seg(t, 0, cutAt), crop.seed);
-
-    /* Cắt hạ bầu, đem cành xuống trồng vào bầu đất */
-    var mv = seg(t, cutAt, cutAt + 0.1), grow = seg(t, cutAt + 0.1, 1);
-    s += el("ellipse", { cx: bx - 10, cy: by, rx: 3.4, ry: 2.6, fill: "#e3cf9f", stroke: "#8a6a3f", "stroke-width": 0.8 });
-    if (t < cutAt + 0.03) s += '<g class="sim-opsnip">' + emoji(bx - 18, by - 10, "✂️", 34) + "</g>";
-    s += pot(pot0[0], pot0[1], 54);
-    var px = lerp(bx, pot0[0], mv), py = lerp(by, pot0[1] - 46, mv) - Math.sin(mv * Math.PI) * 40;
-    if (mv < 1) {
-      s += twig(px, py + 8, 46, 6, crop.seed) + layerBag(px, py + 12, 19, 1, crop.seed);
-    } else {
-      s += twig(pot0[0], pot0[1] - 40, 46 + 28 * grow, 6 + Math.round(8 * grow), crop.seed);
-      for (var i = 0; i < Math.round(5 * grow); i++) {
-        s += leaf(pot0[0] + (i % 2 ? 12 : -10) + i, pot0[1] - 70 - i * 10 * grow, 8, 4, i % 2 ? 35 : -35, "#a6d94f");
-      }
-    }
-    anchors.sapling = [pot0[0], pot0[1] - 40];
-    return s;
-  }
-
-  /* Điểm ngẫu nhiên (cố định theo seed) trong vùng tán lá của ảnh */
-  function canopyPts(ph, n, seed) {
-    var c = ph.canopy || [400, 170, 280, 130], R = rng(seed), pts = [];
-    while (pts.length < n) {
-      var ang = R() * Math.PI * 2, d = Math.sqrt(R()) * 0.92;
-      pts.push([c[0] + Math.cos(ang) * c[2] * d, c[1] + Math.sin(ang) * c[3] * d]);
-    }
-    return pts;
-  }
-
-  function photoPrune(crop, t, op, anchors) {
-    var ph = crop.photo, s = "", spots = ph.pruneSpots || [[150, 225, -1], [398, 80, 0], [640, 170, 1]];
-    var drawSpot = function (sp, i) {
-      var x = sp[0], y = sp[1], dir = sp[2];
-      if (dir === 0) {   /* cành vượt mọc thẳng */
-        var g = el("path", { d: "M" + x + " " + (y + 30) + " q 4 -30 0 -62", stroke: "#86b843", "stroke-width": 3, fill: "none" });
-        for (var k = 0; k < 6; k++) g += leaf(x + (k % 2 ? 8 : -8), y + 20 - k * 10, 9, 4.2, k % 2 ? 35 : -35, "#9bcf4f");
-        return g;
-      }
-      return el("path", { d: "M" + x + " " + y + " l" + dir * 48 + " -14 M" + (x + dir * 22) + " " + (y - 6) + " l" + dir * 14 + " -16 M" + (x + dir * 34) + " " + (y - 10) + " l" + dir * 12 + " 10",
-        stroke: "#6f5c48", "stroke-width": 4.5, fill: "none", "stroke-linecap": "round", transform: "translate(" + x + " " + y + ") scale(1.35) translate(" + (-x) + " " + (-y) + ")" });
-    };
-    if (op >= 0 && op < OP_LEN) {
-      spots.forEach(function (sp, i) {
-        var d0 = 0.3 + i * 0.95;
-        s += '<g ' + anim("opFocus", d0, 1.2, op) + ">" + focusRing(sp[0] + sp[2] * 18, sp[1] - 8, 40) + "</g>";
-        s += '<g class="sim-opsnip" ' + anim("opSnip", d0, 0.7, op) + ">" + emoji(sp[0] + sp[2] * 8, sp[1] + 10, "✂️", 36) + "</g>";
-        s += '<g class="sim-opfall" ' + anim("opBranchFall", d0 + 0.55, 1.1, op) + ">" + drawSpot(sp, i) + "</g>";
-      });
-      s += caption([[0, "Cắt cành khô, cành sâu bệnh", 1.3], [1.25, "Cắt cành vượt mọc thẳng trong tán", 1.0], [2.2, "Cắt cành tăm, mở tán thông thoáng", 1.4]], op);
-      return s;
-    }
-    if (t < 0.02) {
-      spots.forEach(function (sp, i) { s += drawSpot(sp, i); });
-      anchors.prune = [spots[0][0] + spots[0][2] * 20, spots[0][1] - 4];
-      return s;
-    }
-    var flush = seg(t, 0.12, 0.4) * (1 - 0.6 * seg(t, 0.45, 0.7)), flw = seg(t, 0.58, 0.72) * (1 - 0.75 * seg(t, 0.86, 0.98)), fr = seg(t, 0.84, 0.97);
-    var pts = canopyPts(ph, 44, crop.seed);
-    pts.forEach(function (p, i) {
-      var rot = i * 47;
-      if (flush > 0.02) {
-        s += '<g opacity="' + n1(flush) + '">' + leaf(p[0], p[1], 14, 6, rot, "#b9e555") + leaf(p[0] + 8, p[1] - 6, 12, 5.5, rot + 55, "#cdf06c") +
-          leaf(p[0] - 7, p[1] - 4, 11, 5, rot - 50, "#a9dc48") + "</g>";
-      }
-      if (flw > 0.02 && i % 2 === 0) {
-        s += '<g opacity="' + n1(flw) + '">' + flower(p[0] + 4, p[1] + 8, 3.6, "#ffffff") + flower(p[0] - 7, p[1] + 13, 3.2, "#fffdf2") +
-          flower(p[0] + 10, p[1] + 16, 3, "#ffffff") + "</g>";
-      }
-      if (fr > 0.02 && i % 3 === 0) {
-        s += el("circle", { cx: p[0], cy: p[1] + 12, r: 3 + 5 * fr, fill: "#93c444", stroke: "rgba(0,0,0,.25)", "stroke-width": 0.6 }) +
-          el("circle", { cx: p[0] - 1.5, cy: p[1] + 10, r: 1.2 + 1.6 * fr, fill: "#fff", opacity: 0.4 });
-      }
-    });
-    return s;
-  }
-
-  /* Ghép: khung phóng to cạnh gốc cây, bên trong là hình vẽ quá trình ghép */
-  function photoGraft(crop, tech, t, op, anchors) {
-    var c = [140, 330], r = 92, u = anchors.union, s = "";
-    s += el("line", { x1: c[0] + r * 0.9, y1: c[1] - r * 0.3, x2: u[0], y2: u[1], stroke: "#fff", "stroke-width": 1.6, "stroke-dasharray": "4 3" });
-    s += el("circle", { cx: u[0], cy: u[1], r: 9, fill: "none", stroke: "#fff", "stroke-width": 2 });
-    s += '<clipPath id="sp-lens"><circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + r + '"/></clipPath>';
-    var inner = drawGraft(crop, t, {});
-    s += '<g clip-path="url(#sp-lens)">' + el("rect", { x: c[0] - r, y: c[1] - r, width: r * 2, height: r * 2, fill: "#e7f1dc" }) +
-      '<svg x="' + (c[0] - r) + '" y="' + (c[1] - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" viewBox="270 200 260 260" preserveAspectRatio="xMidYMid slice">' +
-      el("rect", { x: 0, y: 380, width: W, height: 100, fill: "#a68a5e" }) + inner.svg + "</svg></g>";
-    s += el("circle", { cx: c[0], cy: c[1], r: r, fill: "none", stroke: "#fff", "stroke-width": 4 });
-    s += '<g>' + el("rect", { x: c[0] - 46, y: c[1] + r - 12, width: 92, height: 22, rx: 11, fill: "rgba(20,54,31,.86)" }) +
-      el("text", { x: c[0], y: c[1] + r + 3, "text-anchor": "middle", "font-size": 11, fill: "#fff" }, "Phóng to vết ghép") + "</g>";
-    if (op >= 0 && op < OP_LEN) {
-      s += '<g class="sim-opknife" ' + anim("opKnife", 0, 1.1, op) + ">" + emoji(c[0] + 26, c[1] - 14, "🔪", 34) + "</g>";
-      s += caption([[0, "Rạch vỏ gốc ghép hình chữ T", 1.2], [1.1, "Lấy mắt ghép, đặt vào vết rạch", 1.1], [2.1, "Quấn băng nilon kín vết ghép", 1.4]], op);
-    }
-    anchors.union = [c[0] + 30, c[1] - 10];
-    return s;
   }
 
   /* ---------- Cà chua ---------- */
@@ -735,10 +583,9 @@
   }
 
   /* ---------- Vẽ một cảnh hoàn chỉnh ---------- */
-  function scene(crop, tech, day, op) {
-    if (op == null) op = -1;
+  function scene(crop, tech, day) {
     var t = clamp(day / tech.total), fx = tech.fx, body = "", anchors = {}, bgKind = crop.scene;
-    if (crop.photo && (!crop.photo.techs || crop.photo.techs.indexOf(tech.key) >= 0)) return photoScene(crop, tech, t, op);
+    if (crop.photo && (!crop.photo.techs || crop.photo.techs.indexOf(tech.key) >= 0)) return photoScene(crop, tech, t);
     var base = { x: BX, y: BY, scale: 1.3, prof: crop.prof, fruit: crop.fruit, seed: crop.seed, size: 1,
       flush: 0.12, flowers: 0, fruitN: crop.prof === "tea" ? 0 : 0.55, fruitSize: 1, ripe: 0.3 };
     var r;
@@ -873,5 +720,5 @@
     return '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="ic-shine-' + key + '" cx=".35" cy=".3" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>' + s + "</svg>";
   }
 
-  window.CropSimDraw = { scene: scene, icon: icon, W: W, H: H, OP_LEN: OP_LEN };
+  window.CropSimDraw = { scene: scene, icon: icon, W: W, H: H };
 })();
