@@ -16,7 +16,7 @@
       <span class="brand-mark" aria-hidden="true">🌿</span>
       <span>AgriAcademy</span>
     </a>
-    <nav class="landing-nav__links" aria-label="Liên kết chính">
+    <nav class="landing-nav__links" id="landing-links" aria-label="Liên kết chính">
       <a href="#tinh-nang">Tính năng</a>
       <a href="#vai-tro">Vai trò</a>
       <a href="pages/visitor-crop-library.html">Thư viện cây trồng</a>
@@ -25,6 +25,7 @@
     <div class="landing-nav__cta">
       <a class="btn btn--ghost btn--sm" id="landing-secondary-cta" href="pages/login.html">Đăng nhập</a>
       <a class="btn btn--primary btn--sm" id="landing-primary-cta" href="pages/register.html">Đăng ký</a>
+      <button class="landing-nav__toggle" id="landing-menu" type="button" aria-expanded="false" aria-controls="landing-links" aria-label="Mở menu">☰</button>
     </div>
   </header>
 
@@ -49,16 +50,16 @@
       <aside class="hero__panel" aria-label="Xem trước lịch mùa vụ">
         <div class="flex-between mb-1">
           <strong style="font-size:.9rem">Lịch mùa vụ · Lúa Xuân–Hè</strong>
-          <span class="badge badge--success">Đang diễn ra</span>
+          <span class="badge badge--success">Ví dụ minh họa</span>
         </div>
-        <div class="mini-cal" id="landing-cal-months">
-          <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
-        </div>
-        <div class="cap">
-          <span><b style="background:var(--green-100)"></b>Gieo cấy</span>
-          <span><b style="background:var(--amber-100)"></b>Bón phân</span>
-          <span><b style="background:var(--sky-100)"></b>Thu hoạch</span>
-        </div>
+        <p class="small muted mb-1">Đồng bằng sông Hồng, khoảng 4–5 tháng từ gieo đến thu hoạch.</p>
+        <ul class="season-bars">
+          <li class="season-bars__months" aria-hidden="true"><span></span><span class="season-bars__scale"><b>T1</b><b>T2</b><b>T3</b><b>T4</b><b>T5</b><b>T6</b></span><span></span></li>
+          <li><span class="season-bars__name">Gieo cấy</span><span class="season-bars__track"><i class="p" style="left:10.5%;width:7.2%"></i></span><span class="season-bars__date">20/1–1/2</span></li>
+          <li><span class="season-bars__name">Chăm sóc</span><span class="season-bars__track"><i class="c" style="left:25.4%;width:40.9%"></i></span><span class="season-bars__date">16/2–30/4</span></li>
+          <li><span class="season-bars__name">Bón phân</span><span class="season-bars__track"><i class="b" style="left:32.6%;width:11%"></i></span><span class="season-bars__date">1/3–20/3</span></li>
+          <li><span class="season-bars__name">Thu hoạch</span><span class="season-bars__track"><i class="h" style="left:76.8%;width:12.2%"></i></span><span class="season-bars__date">20/5–10/6</span></li>
+        </ul>
         <div class="divider"></div>
         <div class="kpi-row">
           <div class="kpi"><b data-landing-count="lessons">33</b><span>bài giảng mở</span></div>

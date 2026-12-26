@@ -15,6 +15,7 @@
     var primary = A.$("#landing-primary-cta");
     var secondary = A.$("#landing-secondary-cta");
     var heroPrimary = A.$("#landing-hero-primary");
+    document.body.classList.toggle("is-user", !!user);
     if (user) {
       var home = "pages/" + A.homeFor(user.role);
       if (primary) {
@@ -53,22 +54,30 @@
     setCount("lessons", lessons);
     setCount("crops", crops);
     setCount("pests", pests);
+  }
 
-    var months = A.$("#landing-cal-months");
-    if (months) {
-      months.innerHTML = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map(function (d) {
-        return "<span>" + d + "</span>";
-      }).join("") + Array.apply(null, Array(28)).map(function (_, i) {
-        var cls = "";
-        if (i >= 4 && i <= 9) cls = "p";
-        if (i >= 12 && i <= 15) cls = "b";
-        if (i >= 20 && i <= 24) cls = "h";
-        return '<i class="' + cls + '">' + (i + 1) + "</i>";
-      }).join("");
-    }
+  /* Menu trên màn hẹp */
+  function initMenu() {
+    var toggle = A.$("#landing-menu"), links = A.$("#landing-links");
+    if (!toggle || !links) return;
+    var setOpen = function (open) {
+      links.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Đóng menu" : "Mở menu");
+      toggle.textContent = open ? "✕" : "☰";
+    };
+    toggle.addEventListener("click", function () { setOpen(!links.classList.contains("is-open")); });
+    links.addEventListener("click", function (e) { if (e.target.closest("a")) setOpen(false); });
+    document.addEventListener("click", function (e) { if (!e.target.closest(".landing-nav")) setOpen(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !links.classList.contains("is-open")) return;
+      setOpen(false);
+      toggle.focus();
+    });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    initMenu();
     API.ready().then(boot);
   });
 })();
