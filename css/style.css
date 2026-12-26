@@ -1237,6 +1237,18 @@ kbd {
 
 .landing-nav__cta { margin-left: auto; display: flex; gap: 10px; align-items: center; }
 
+.landing-nav__toggle {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  color: var(--green-900);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
 .hero {
   max-width: 1120px;
   margin: 0 auto;
@@ -1278,41 +1290,23 @@ kbd {
   padding: 18px;
 }
 
-.mini-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-
-.mini-cal span {
-  font-size: 0.62rem;
-  text-align: center;
-  color: var(--ink-400);
-  font-weight: 700;
-  padding-bottom: 3px;
+/* Lịch mùa vụ dạng thanh theo tháng (T1–T6) */
+.season-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.season-bars li { display: grid; grid-template-columns: 68px minmax(0, 1fr) 68px; gap: 10px; align-items: center; font-size: 0.78rem; }
+.season-bars__name { font-weight: 600; color: var(--ink-700); }
+.season-bars__date { color: var(--ink-500); font-size: 0.72rem; text-align: right; }
+.season-bars__scale { display: grid; grid-template-columns: repeat(6, 1fr); font-size: 0.7rem; text-align: center; color: var(--ink-500); }
+.season-bars__track {
+  position: relative;
+  height: 22px;
+  border-radius: 6px;
+  background: repeating-linear-gradient(90deg, var(--line-soft) 0 calc(100% / 6 - 2px), transparent calc(100% / 6 - 2px) calc(100% / 6));
 }
-
-.mini-cal i {
-  height: 30px;
-  border-radius: 7px;
-  background: var(--line-soft);
-  font-style: normal;
-  font-size: 0.66rem;
-  display: grid;
-  place-items: center;
-  color: var(--ink-400);
-}
-
-.mini-cal i.p { background: var(--green-100); color: var(--green-700); }
-.mini-cal i.b { background: var(--amber-100); color: var(--amber-600); }
-.mini-cal i.h { background: var(--sky-100); color: var(--sky-600); }
-
-.hero__panel .cap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 14px;
-  font-size: 0.72rem;
-  color: var(--ink-500);
-}
-
-.hero__panel .cap b { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; }
+.season-bars__track i { position: absolute; top: 3px; bottom: 3px; border-radius: 5px; }
+.season-bars i.p { background: var(--green-600); }
+.season-bars i.c { background: var(--green-500); opacity: .65; }
+.season-bars i.b { background: var(--amber-500); }
+.season-bars i.h { background: var(--sky-600); }
 
 .landing-section {
   max-width: 1120px;

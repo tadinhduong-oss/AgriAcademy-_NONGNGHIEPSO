@@ -94,7 +94,7 @@
         studentCode: v.studentCode
       }).then(function () {
         API.logActivity(v.name + " cập nhật hồ sơ cá nhân");
-        A.toast("success", "Đã lưu hồ sơ", "Thông tin cá nhân đã được cập nhật trên máy chủ.");
+        A.toast("success", "Đã lưu hồ sơ", "Thông tin cá nhân đã được cập nhật.");
         setTimeout(function () { location.reload(); }, 700);
       }).catch(function (err) {
         var fields = (err && err.fields) || {};
@@ -227,7 +227,7 @@
       resetBtn.addEventListener("click", function () {
         A.confirm({
           title: "Khôi phục dữ liệu học tập mẫu?",
-          message: "Nhật ký, mùa vụ và bài nộp tạo trên trình duyệt này sẽ trở về dữ liệu mẫu. Tài khoản trên máy chủ trung tâm không bị ảnh hưởng.",
+          message: "Nhật ký, mùa vụ và bài nộp tạo trên trình duyệt này sẽ trở về dữ liệu mẫu. Tài khoản không bị ảnh hưởng.",
           confirmText: "Khôi phục dữ liệu", danger: true
         }).then(function (ok) {
           if (!ok) return;
@@ -248,7 +248,7 @@
     var session = info && info.session;
     if (!session) {
       host.innerHTML = '<div class="list-row"><span class="ico">◔</span><span class="grow">' +
-        "<strong>Không có phiên máy chủ</strong><span>Đăng nhập lại để đồng bộ trạng thái.</span></span></div>";
+        "<strong>Không có phiên đăng nhập</strong><span>Đăng nhập lại để đồng bộ trạng thái.</span></span></div>";
       return;
     }
 
