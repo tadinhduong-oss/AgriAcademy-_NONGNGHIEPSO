@@ -7,6 +7,7 @@
   <title>AgriAcademy · Hệ thống hỗ trợ giảng dạy môn Nông nghiệp</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/modules.css">
+  <link rel="stylesheet" href="css/simulation.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body data-page="landing" data-shell="none" data-role="guest">
@@ -17,6 +18,7 @@
       <span>AgriAcademy</span>
     </a>
     <nav class="landing-nav__links" id="landing-links" aria-label="Liên kết chính">
+      <a href="#thuc-hanh">Mô phỏng</a>
       <a href="#tinh-nang">Tính năng</a>
       <a href="#vai-tro">Vai trò</a>
       <a href="pages/visitor-crop-library.html">Thư viện cây trồng</a>
@@ -67,6 +69,29 @@
           <div class="kpi"><b data-landing-count="pests">6</b><span>hồ sơ sâu bệnh</span></div>
         </div>
       </aside>
+    </section>
+
+    <section class="landing-section" id="thuc-hanh">
+      <h2>Trồng thử ngay, không cần đăng nhập</h2>
+      <p class="sub">Xem cây thay đổi theo từng ngày và thấy ngay kết quả của mỗi quyết định chăm sóc.</p>
+      <div class="play-grid">
+        <article class="play-card">
+          <div class="play-card__art"><svg id="landing-sim" viewBox="0 0 800 460" role="img" aria-label="Cây bưởi trong phòng mô phỏng"></svg></div>
+          <div class="play-card__body">
+            <h3>Mô phỏng cây trồng</h3>
+            <p>8 loại cây, mỗi cây 3 kỹ thuật như chiết cành, ghép, tỉa cành. Kéo thời gian để xem cây ra rễ, ra hoa và đậu quả.</p>
+            <a class="btn btn--primary" href="pages/crop-simulation.html">Mở mô phỏng</a>
+          </div>
+        </article>
+        <article class="play-card">
+          <div class="play-card__art"><img src="assets/tomato/ripe-poster.webp" alt="Cây cà chua có quả chín trong vườn ảo" width="480" height="640" loading="lazy"></div>
+          <div class="play-card__body">
+            <h3>Vườn ảo cà chua</h3>
+            <p>Một vụ cà chua 70 ngày: chọn đất, tưới, bón, xử lý sự cố rồi thu hoạch. Cuối vụ có báo cáo lời lỗ và nguyên nhân.</p>
+            <a class="btn btn--primary" href="pages/vuon-ao.html">Vào vườn ảo</a>
+          </div>
+        </article>
+      </div>
     </section>
 
     <section class="landing-section" id="tinh-nang">
@@ -148,6 +173,8 @@
   <script src="js/static-mode.js"></script>
   <script src="js/api.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/modules/crop-sim-data.js"></script>
+  <script src="js/modules/crop-sim-draw.js"></script>
   <script src="js/modules/landing.js"></script>
 </body>
 </html>

@@ -132,7 +132,7 @@
       '<div class="va-col va-col--plant">' +
       '<section class="card va-plant" aria-label="Khu vực cây trồng">' +
       '<div class="va-plant__stage">' +
-      '<img id="va-plant-img" class="va-plant__img" src="' + esc(VA.ASSET_BASE + first.file) + '" alt="' + esc(first.alt) + '" width="600" height="800">' +
+      '<video id="va-plant-img" class="va-plant__img" src="' + esc(VA.ASSET_BASE + first.file) + '" role="img" aria-label="' + esc(first.alt) + '" width="600" height="800" muted loop playsinline autoplay></video>' +
       '<div class="va-plant__badges" id="va-plant-badges"></div>' +
       '<div class="va-plant__ribbon" id="va-plant-ribbon"></div>' +
       "</div>" +

@@ -82,8 +82,11 @@
     var idx = Sim.visualIndex(state);
     var img = $("va-plant-img");
     if (img && idx !== currentVisualIdx) {
-      img.setAttribute("src", VA.ASSET_BASE + vis.file);
-      img.setAttribute("alt", vis.alt);
+      img.muted = true;   // trình duyệt chỉ cho tự chạy video không tiếng
+      if (img.getAttribute("src") !== VA.ASSET_BASE + vis.file) img.setAttribute("src", VA.ASSET_BASE + vis.file);
+      img.setAttribute("aria-label", vis.alt);
+      var playing = img.play();
+      if (playing && playing.catch) playing.catch(function () { /* bị chặn tự chạy: vẫn hiện khung hình đầu */ });
       img.setAttribute("data-stage", String(idx));
       currentVisualIdx = idx;
     }
