@@ -56,6 +56,14 @@
     setCount("pests", pests);
   }
 
+  /* Cây bưởi vẽ động trong thẻ giới thiệu mô phỏng */
+  function drawPreview() {
+    var svg = A.$("#landing-sim"), D = window.CropSimData, G = window.CropSimDraw;
+    if (!svg || !D || !G) return;
+    var crop = D.crops[0], tech = crop.techs[0];
+    svg.innerHTML = G.scene(crop, tech, tech.total * 0.3).svg;
+  }
+
   /* Menu trên màn hẹp */
   function initMenu() {
     var toggle = A.$("#landing-menu"), links = A.$("#landing-links");
@@ -78,6 +86,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     initMenu();
+    drawPreview();
     API.ready().then(boot);
   });
 })();
