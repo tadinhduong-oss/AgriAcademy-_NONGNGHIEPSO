@@ -1658,6 +1658,19 @@
     });
     document.body.appendChild(badge);
 
+    /* Câu nào nói về máy chủ thì thay bằng câu đúng với bản demo */
+    document.querySelectorAll("[data-static-text]").forEach(function (node) {
+      node.textContent = node.getAttribute("data-static-text");
+    });
+
+    var registerForm = document.getElementById("register-form");
+    if (registerForm) {
+      var warn = document.createElement("p");
+      warn.className = "callout callout--warn";
+      warn.textContent = "Bản demo không có máy chủ: tài khoản chỉ lưu trong trình duyệt này. Đừng dùng mật khẩu thật của bạn.";
+      registerForm.parentNode.insertBefore(warn, registerForm);
+    }
+
     var loginForm = document.getElementById("login-form");
     if (loginForm) {
       var note = document.createElement("p");

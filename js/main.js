@@ -307,6 +307,7 @@
     "visitor-season-guide": "visitor-season-guide.html",
     "visitor-tomato-growth": "visitor-tomato-growth.html",
     "crop-simulation": "crop-simulation.html",
+    "policy": "policy.html",
     "vuon-ao": "vuon-ao.html",
     "profile": "profile.html",
     "settings": "settings.html",
@@ -445,7 +446,7 @@
     if (!foot) return;
     foot.innerHTML =
       "<span>AgriAcademy · CSE122 – BTL-31 · Đồ án môn học 2026</span>" +
-      '<span><a href="../index.html">Trang chủ</a> · <a href="visitor-course-overview.html">Khóa học</a>' +
+      '<span><a href="../index.html">Trang chủ</a> · <a href="visitor-course-overview.html">Khóa học</a> · <a href="policy.html">Chính sách &amp; Quy định</a>' +
       (user ? ' · <a href="notifications.html">Thông báo</a>' : "") + "</span>";
   }
 
