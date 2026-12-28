@@ -55,7 +55,9 @@
   .auth__art { display: none; }
 
   .hero { grid-template-columns: 1fr; padding-top: 40px; }
+  .hero__panel { order: -1; }
 
+  .landing-nav__links { display: none; }
   .landing-nav__toggle { display: block; }
   .landing-nav__links {
     display: none;
@@ -115,11 +117,10 @@
   .kpi-row { gap: 14px; }
   .hero h1 { font-size: 1.8rem; }
   .landing-section { padding: 34px 16px; }
-  .landing-nav { padding: 12px 14px; gap: 8px; }
-  .landing-nav__cta { gap: 8px; }
-  /* Không đủ chỗ cho 2 nút: khách thấy "Đăng nhập" (đăng ký có nút lớn bên dưới), người đã đăng nhập thấy "Vào lớp học" */
-  body:not(.is-user) #landing-primary-cta,
-  .is-user #landing-secondary-cta { display: none; }
+  .landing-nav { padding: 12px 16px; }
+  .landing-nav__cta #landing-primary-cta { display: none; }   /* đăng ký đã có nút lớn ngay bên dưới */
+  .landing-nav { flex-wrap: wrap; gap: 6px; }
+  .landing-nav__cta { gap: 6px; }
 
   .foot { padding: 14px 16px; }
   .demo-accounts li { font-size: 0.76rem; }

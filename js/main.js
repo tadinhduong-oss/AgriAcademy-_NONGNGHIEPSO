@@ -446,8 +446,9 @@
     if (!foot) return;
     foot.innerHTML =
       "<span>AgriAcademy · CSE122 – BTL-31 · Đồ án môn học 2026</span>" +
-      '<span><a href="../index.html">Trang chủ</a> · <a href="visitor-course-overview.html">Khóa học</a> · <a href="policy.html">Chính sách &amp; Quy định</a>' +
+      '<span><a href="../index.html">Trang chủ</a> · <a href="visitor-course-overview.html">Khóa học</a>' +
       (user ? ' · <a href="notifications.html">Thông báo</a>' : "") + "</span>";
+    foot.insertAdjacentHTML('beforeend', '<a href="policy.html">Bảo mật và quy định sử dụng</a>');
   }
 
   function bindMobileNav() {

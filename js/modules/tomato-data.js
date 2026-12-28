@@ -21,13 +21,13 @@
   VA.ASSET_BASE = "../assets/tomato/stages/";
 
   VA.VISUALS = [
-    { file: "tomato_stage1_seed.mp4", alt: "Hạt giống trong đất" },
-    { file: "tomato_stage2_sprout.mp4", alt: "Hạt bắt đầu nảy mầm" },
-    { file: "tomato_stage3_seedling.mp4", alt: "Cây con" },
-    { file: "tomato_stage4_leafy.mp4", alt: "Cây phát triển thân và lá" },
-    { file: "tomato_stage5_flowering.mp4", alt: "Cây ra hoa" },
-    { file: "tomato_stage6_green_fruit.mp4", alt: "Cây có quả xanh" },
-    { file: "tomato_stage7_ripe.mp4", alt: "Cây có quả chín" }
+    { file: "tomato_stage1_seed.gif", alt: "Hạt giống trong đất" },
+    { file: "tomato_stage2_sprout.gif", alt: "Hạt bắt đầu nảy mầm" },
+    { file: "tomato_stage3_seedling.gif", alt: "Cây con" },
+    { file: "tomato_stage4_leafy.gif", alt: "Cây phát triển thân và lá" },
+    { file: "tomato_stage5_flowering.gif", alt: "Cây ra hoa" },
+    { file: "tomato_stage6_green_fruit.gif", alt: "Cây có quả xanh" },
+    { file: "tomato_stage7_ripe.gif", alt: "Cây có quả chín" }
   ];
 
   /* growthEnd: mốc tích lũy tăng trưởng để chuyển sang giai đoạn kế tiếp.

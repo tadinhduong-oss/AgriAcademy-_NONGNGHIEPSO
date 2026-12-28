@@ -1663,14 +1663,16 @@
       node.textContent = node.getAttribute("data-static-text");
     });
 
-    var registerForm = document.getElementById("register-form");
-    if (registerForm) {
-      var warn = document.createElement("p");
-      warn.className = "callout callout--warn";
-      warn.textContent = "Bản demo không có máy chủ: tài khoản chỉ lưu trong trình duyệt này. Đừng dùng mật khẩu thật của bạn.";
-      registerForm.parentNode.insertBefore(warn, registerForm);
+    var form = document.querySelector("#login-form, #register-form");
+    var target = form || document.querySelector(".hero__note") ||
+      (/\/(profile|settings|admin-user-management)\.html$/.test(location.pathname) && document.querySelector("main"));
+    if (target) {
+      var info = document.createElement("p");
+      info.className = "callout callout--warn";
+      info.textContent = "Bản demo chỉ lưu dữ liệu trong trình duyệt này. Không dùng mật khẩu thật.";
+      if (form) form.before(info);
+      else target.prepend(info);
     }
-
     var loginForm = document.getElementById("login-form");
     if (loginForm) {
       var note = document.createElement("p");

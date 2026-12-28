@@ -155,7 +155,7 @@
       '<div id="step-feedback"></div>' +
       '<div class="exercise-foot"><span class="small muted">Trả lời đúng được tính khi bạn nộp bài cho giảng viên chấm.</span>' +
       '<button class="btn btn--primary" type="button" id="step-next" disabled>' +
-      (state.step === total - 1 ? "Xem tổng kết" : "Câu tiếp") + "</button></div></div>";
+      "Kiểm tra</button></div></div>";
 
     var options = A.$$(".option", A.$("#exercise-body"));
     options.forEach(function (label) {

@@ -11,7 +11,7 @@
     {
       key: "buoi", name: "Bưởi da xanh", sci: "Citrus maxima", group: "Cây ăn quả", short: "Chịu hạn, đất phù sa",
       prof: "citrus", seed: 11, scene: "orchard",
-      fruit: { shape: "round", r: 12, green: "#6fae3a", ripe: "#b9cf3c", count: 9 },
+      fruit: { shape: "round", r: 17, green: "#7dbb45", ripe: "#c6d94a", count: 8 },
       tags: [["☀", "Ưa sáng mạnh", "amber"], ["🔥", "Chịu hạn khá", "clay"], ["💧", "Chống úng trung bình", "sky"]],
       traits: [
         ["Sinh trưởng", "Cây thân gỗ lâu năm, tán rộng, rễ ăn sâu. Ưa đất phù sa cổ, đất thịt nhẹ, thoát nước tốt."],
@@ -38,7 +38,7 @@
     {
       key: "saurieng", name: "Sầu riêng Ri6", sci: "Durio zibethinus", group: "Cây lâu năm", short: "Ưa ẩm, nhạy cảm mặn",
       prof: "durian", seed: 23, scene: "orchard",
-      fruit: { shape: "spiky", r: 15, green: "#a3ad45", ripe: "#a8963c", count: 8 },
+      fruit: { shape: "spiky", r: 17, green: "#a3ad45", ripe: "#a8963c", count: 8 },
       tags: [["💧", "Ưa ẩm", "sky"], ["⚠", "Không chịu úng", "clay"], ["🧂", "Nhạy cảm mặn", "amber"]],
       traits: [
         ["Sinh trưởng", "Cây thân gỗ cao, phân tầng cành rõ, rễ cọc ăn sâu nhưng rễ tơ rất mẫn cảm với úng."],
@@ -65,7 +65,7 @@
     {
       key: "caphe", name: "Cà phê Robusta", sci: "Coffea canephora", group: "Cây công nghiệp", short: "Thích nghi cao, chịu hạn",
       prof: "coffee", seed: 37, scene: "orchard",
-      fruit: { shape: "cherry", r: 8, green: "#6ea53a", ripe: "#c62828", count: 14 },
+      fruit: { shape: "cherry", r: 8, green: "#6ea53a", ripe: "#c62828", count: 24, tone: 0.8 },
       tags: [["⛰", "Đất đỏ bazan", "clay"], ["🔥", "Chịu hạn khá", "amber"], ["☁", "Ưa bóng che nhẹ", "sky"]],
       traits: [
         ["Sinh trưởng", "Cây bụi thân gỗ, cành ngang mọc đối, quả mọc thành chùm ở các đốt cành."],
@@ -92,7 +92,7 @@
     {
       key: "xoai", name: "Xoài cát Hòa Lộc", sci: "Mangifera indica", group: "Cây ăn quả", short: "Chịu phèn nhẹ, ưa sáng",
       prof: "mango", seed: 41, scene: "orchard",
-      fruit: { shape: "oval", r: 12, green: "#7cb342", ripe: "#f2b51f", count: 9 },
+      fruit: { shape: "oval", r: 13, green: "#8fbf45", ripe: "#f2b51f", count: 12, tone: 0.6 },
       tags: [["☀", "Ưa sáng", "amber"], ["🌾", "Chịu phèn nhẹ", "clay"], ["💧", "Cần khô khi ra hoa", "sky"]],
       traits: [
         ["Sinh trưởng", "Cây thân gỗ lớn, tán dày hình dù, lá dài; ra hoa ở đầu cành thành chùm."],
@@ -118,8 +118,8 @@
     },
     {
       key: "cam", name: "Cam sành", sci: "Citrus nobilis", group: "Cây có múi", short: "Sinh trưởng khỏe, chống sâu bệnh",
-      prof: "citrus", seed: 53, scene: "orchard",
-      fruit: { shape: "round", r: 9, green: "#5f9e35", ripe: "#f08a1c", count: 14 },
+      prof: "orange", seed: 53, scene: "orchard",
+      fruit: { shape: "round", r: 7.5, green: "#5f9e35", ripe: "#f58a1f", count: 26, tone: 0.85 },
       tags: [["☀", "Ưa sáng", "amber"], ["🛡", "Sinh trưởng khỏe", "sky"], ["💧", "Cần đủ ẩm", "sky"]],
       traits: [
         ["Sinh trưởng", "Cây thân gỗ nhỡ, tán tròn, phân cành nhiều; ra hoa và đậu quả trên cành non."],

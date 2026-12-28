@@ -1308,6 +1308,41 @@ kbd {
 .season-bars i.c { background: var(--green-500); opacity: .65; }
 .season-bars i.b { background: var(--amber-500); }
 .season-bars i.h { background: var(--sky-600); }
+.mini-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+
+.mini-cal span {
+  font-size: 0.62rem;
+  text-align: center;
+  color: var(--ink-400);
+  font-weight: 700;
+  padding-bottom: 3px;
+}
+
+.mini-cal i {
+  height: 30px;
+  border-radius: 7px;
+  background: var(--line-soft);
+  font-style: normal;
+  font-size: 0.66rem;
+  display: grid;
+  place-items: center;
+  color: var(--ink-400);
+}
+
+.mini-cal i.p { background: var(--green-100); color: var(--green-700); }
+.mini-cal i.b { background: var(--amber-100); color: var(--amber-600); }
+.mini-cal i.h { background: var(--sky-100); color: var(--sky-600); }
+
+.hero__panel .cap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 0.72rem;
+  color: var(--ink-500);
+}
+
+.hero__panel .cap b { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; }
 
 .landing-section {
   scroll-margin-top: 56px;   /* chừa chỗ cho thanh menu dính trên cùng */

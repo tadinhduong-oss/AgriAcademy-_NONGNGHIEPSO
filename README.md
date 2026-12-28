@@ -2,7 +2,9 @@
 
 > Đồ án môn học CSE122 — Nhóm BTL-31
 > Kho mã nguồn: https://github.com/vietbachtran159/cse122-agriacademy-team31 (nhánh `main` ổn định, `dev` tích hợp)
-> Minh chứng màn hình: [docs/screen-list.md](docs/screen-list.md)
+> Demo: https://vietbachtran159.github.io/cse122-agriacademy-team31/
+> Figma: [design/figma-link.txt](design/figma-link.txt) · Link minh chứng và video: [pages/minh-chung.html](https://vietbachtran159.github.io/cse122-agriacademy-team31/pages/minh-chung.html)
+> Minh chứng màn hình: [docs/screen-list.md](docs/screen-list.md) · Báo cáo sử dụng AI: [docs/ai-usage-report.md](docs/ai-usage-report.md)
 > Frontend: HTML5 + CSS3 + JavaScript thuần · Backend: Node.js + SQLite (máy chủ xác thực trung tâm)
 
 ---
@@ -82,6 +84,8 @@ agriacademy/
 │     ├─ season-calendar.js, crop-journal.js, pest-diagnose.js,
 │     ├─ exercise.js, manage.js, grading.js, admin.js, account.js,
 │     ├─ classes.js, class-detail.js, student-profile.js,
+│     ├─ crop-sim*.js         # Mô phỏng cây trồng: dữ liệu, vẽ SVG, điều khiển
+│     ├─ tomato-*.js          # Vườn ảo – Một vụ cà chua
 │     └─ tomato-growth.js     # Mô phỏng sinh trưởng cà chua (video hoạt hình)
 ├─ assets/tomato/             # 17 video hoạt hình cây cà chua (stages / transitions / drought)
 └─ pages/                     # 29 trang chức năng (gồm login, register,
@@ -333,3 +337,21 @@ Toàn bộ 5 giáo trình đã được biên soạn thành 28 bài giảng mớ
 - `js/api.js` giữ nguyên API dữ liệu học tập, đồng thời định tuyến các thao tác người dùng sang `/api` máy chủ (cập nhật lạc quan, hoàn tác nếu lỗi).
 - Không còn bộ chọn vai trò trải nghiệm hay đăng nhập giả lập; mọi trạng thái đăng nhập đến từ máy chủ.
 - Phiên bản tối thiểu của Node được ghi trong `package.json` (`engines`).
+
+---
+
+## 13. Phân công thành viên
+
+| Mã | Họ tên | MSSV | GitHub | Vai trò nhóm |
+| --- | --- | --- | --- | --- |
+| SV1 | Trần Việt Bách | 2551260989 | `vietbachtran159` | Quản lý kho mã nguồn, dữ liệu, lớp học và Vườn ảo |
+| SV2 | Tạ Đình Dương | 2551261017 | `tadinhduong-oss` | Nhóm trưởng · Frontend, mô phỏng cây trồng và demo |
+| SV3 | Đỗ Hùng Cường | 2551260996 | `docuong101007-cell` | Hình ảnh bài giảng, giao diện và kiểm thử |
+
+| Thành viên | Phần phụ trách chính |
+| --- | --- |
+| Trần Việt Bách | Bài giảng, lịch mùa vụ, nhật ký cây trồng, khu vực giảng viên, quản lý lớp học, Vườn ảo cà chua, tích hợp giáo trình |
+| Tạ Đình Dương | Điều phối nhóm, mô phỏng cây trồng, chẩn đoán sâu bệnh, trang khách, khu vực quản trị, trang chính sách |
+| Đỗ Hùng Cường | 38 ảnh minh họa bài giảng, chấm bài, kiểm thử giao diện |
+
+Chi tiết theo từng hạng mục: [docs/team-assignment.md](docs/team-assignment.md).

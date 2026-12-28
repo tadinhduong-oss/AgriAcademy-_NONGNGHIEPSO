@@ -168,7 +168,7 @@
     if (!user) return;
     A.confirm({
       title: "Xóa tài khoản?",
-      message: user.name + " (" + user.email + ") sẽ bị xóa khỏi hệ thống. Hành động này không thể hoàn tác.",
+      message: user.name + " (" + user.email + ") sẽ bị xóa khỏi máy chủ trung tâm. Hành động này không thể hoàn tác.",
       confirmText: "Xóa tài khoản", danger: true
     }).then(function (ok) {
       if (!ok) return;

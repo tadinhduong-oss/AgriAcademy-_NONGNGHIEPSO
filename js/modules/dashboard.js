@@ -314,8 +314,8 @@
     var sys = A.$("#system-info");
     if (sys) {
       sys.innerHTML =
-        '<div class="list-row"><span class="ico">▤</span><span class="grow"><strong>Máy chủ xác thực</strong>' +
-        "<span>Node.js · SQLite · phiên JWT HttpOnly</span></span>" + A.badge("Sẵn sàng", "success") + "</div>" +
+        '<div class="list-row"><span class="ico">▤</span><span class="grow"><strong>' + (window.AgriStatic ? "Bản demo" : "Máy chủ xác thực") + "</strong>" +
+        "<span>" + (window.AgriStatic ? "Dữ liệu lưu trong trình duyệt này" : "Node.js · SQLite · phiên JWT HttpOnly") + "</span></span>" + A.badge("Sẵn sàng", "success") + "</div>" +
         '<div class="list-row"><span class="ico">☷</span><span class="grow"><strong>Tài khoản trung tâm</strong>' +
         "<span>" + users.length + " tài khoản đã đồng bộ</span></span><span class=\"strong\">" +
         users.filter(function (u) { return u.online; }).length + " trực tuyến</span></div>" +
