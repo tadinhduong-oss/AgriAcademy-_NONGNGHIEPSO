@@ -7,6 +7,33 @@
   var API = window.AgriAPI;
   var A = window.Agri;
 
+  /* Cây bưởi vẽ động trong thẻ giới thiệu mô phỏng */
+  function drawPreview() {
+    var svg = A.$("#landing-sim"), D = window.CropSimData, G = window.CropSimDraw;
+    if (!svg || !D || !G) return;
+    var crop = D.crops[0], tech = crop.techs[0];
+    svg.innerHTML = G.scene(crop, tech, tech.total * 0.3).svg;
+  }
+
+  /* Menu trên màn hẹp */
+  function initMenu() {
+    var toggle = A.$("#landing-menu"), links = A.$("#landing-links");
+    if (!toggle || !links) return;
+    var setOpen = function (open) {
+      links.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Đóng menu" : "Mở menu");
+      toggle.textContent = open ? "✕" : "☰";
+    };
+    toggle.addEventListener("click", function () { setOpen(!links.classList.contains("is-open")); });
+    links.addEventListener("click", function (e) { if (e.target.closest("a")) setOpen(false); });
+    document.addEventListener("click", function (e) { if (!e.target.closest(".landing-nav")) setOpen(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !links.classList.contains("is-open")) return;
+      setOpen(false);
+      toggle.focus();
+    });
+  }
   function boot() {
     var year = A.$("#landing-year");
     if (year) year.textContent = new Date().getFullYear();
@@ -70,5 +97,8 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     API.ready().then(boot);
+    document.querySelector(".landing-nav__links").id = "landing-links";
+    initMenu();
+    drawPreview();
   });
 })();

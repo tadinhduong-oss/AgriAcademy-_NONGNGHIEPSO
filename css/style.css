@@ -809,6 +809,7 @@ kbd {
    ========================================================= */
 
 .table-wrap {
+  position: relative;   /* giữ nhãn ẩn trong bảng không làm trang tràn ngang */
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
@@ -1237,6 +1238,18 @@ kbd {
 
 .landing-nav__cta { margin-left: auto; display: flex; gap: 10px; align-items: center; }
 
+.landing-nav__toggle {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  color: var(--green-900);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
 .hero {
   max-width: 1120px;
   margin: 0 auto;
@@ -1278,6 +1291,23 @@ kbd {
   padding: 18px;
 }
 
+/* Lịch mùa vụ dạng thanh theo tháng (T1–T6) */
+.season-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.season-bars li { display: grid; grid-template-columns: 68px minmax(0, 1fr) 68px; gap: 10px; align-items: center; font-size: 0.78rem; }
+.season-bars__name { font-weight: 600; color: var(--ink-700); }
+.season-bars__date { color: var(--ink-500); font-size: 0.72rem; text-align: right; }
+.season-bars__scale { display: grid; grid-template-columns: repeat(6, 1fr); font-size: 0.7rem; text-align: center; color: var(--ink-500); }
+.season-bars__track {
+  position: relative;
+  height: 22px;
+  border-radius: 6px;
+  background: repeating-linear-gradient(90deg, var(--line-soft) 0 calc(100% / 6 - 2px), transparent calc(100% / 6 - 2px) calc(100% / 6));
+}
+.season-bars__track i { position: absolute; top: 3px; bottom: 3px; border-radius: 5px; }
+.season-bars i.p { background: var(--green-600); }
+.season-bars i.c { background: var(--green-500); opacity: .65; }
+.season-bars i.b { background: var(--amber-500); }
+.season-bars i.h { background: var(--sky-600); }
 .mini-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
 
 .mini-cal span {
@@ -1315,6 +1345,7 @@ kbd {
 .hero__panel .cap b { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; }
 
 .landing-section {
+  scroll-margin-top: 56px;   /* chừa chỗ cho thanh menu dính trên cùng */
   max-width: 1120px;
   margin: 0 auto;
   padding: 48px 28px;
@@ -1323,6 +1354,25 @@ kbd {
 .landing-section > h2 { font-size: 1.6rem; margin-bottom: 6px; }
 
 .landing-section > .sub { color: var(--ink-500); margin-bottom: 28px; max-width: 60ch; }
+
+/* Giới thiệu mô phỏng ở trang chủ */
+.play-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 18px; }
+.play-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+.play-card__art { aspect-ratio: 800 / 460; overflow: hidden; background: #dadada; }
+.play-card__art > * { display: block; width: 100%; height: 100%; }
+.play-card__art img { object-fit: contain; }
+.play-card__body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px 20px 20px; }
+.play-card h3 { margin: 0; font-size: 1.1rem; }
+.play-card p { margin: 0; font-size: 0.9rem; color: var(--ink-500); }
+.play-card .btn { margin-top: auto; }
 
 .feature-card {
   background: var(--paper);

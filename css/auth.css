@@ -260,6 +260,7 @@
 /* ---------- Small screens ---------- */
 
 @media (max-width: 980px) {
+  .auth { grid-template-columns: minmax(0, 1fr); }   /* khối ảnh bên trái đã ẩn, form dùng hết bề ngang */
   .auth__panel { padding: 28px 18px 36px; }
   .auth__mobile-brand { display: inline-flex; }
   .auth__card { padding: 26px 22px 24px; }

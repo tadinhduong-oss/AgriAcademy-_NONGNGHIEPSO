@@ -1086,6 +1086,7 @@ const MIME = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".gif": "image/gif",
+  ".mp4": "video/mp4",
   ".ico": "image/x-icon",
   ".webp": "image/webp",
   ".woff": "font/woff",

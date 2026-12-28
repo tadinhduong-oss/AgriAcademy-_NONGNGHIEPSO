@@ -7,6 +7,7 @@
   <title>AgriAcademy · Hệ thống hỗ trợ giảng dạy môn Nông nghiệp</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/modules.css">
+  <link rel="stylesheet" href="css/simulation.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body data-page="landing" data-shell="none" data-role="guest">
@@ -17,6 +18,7 @@
       <span>AgriAcademy</span>
     </a>
     <nav class="landing-nav__links" aria-label="Liên kết chính">
+      <a href="#thuc-hanh">Mô phỏng</a>
       <a href="#tinh-nang">Tính năng</a>
       <a href="#vai-tro">Vai trò</a>
       <a href="pages/visitor-crop-library.html">Thư viện cây trồng</a>
@@ -25,6 +27,7 @@
     <div class="landing-nav__cta">
       <a class="btn btn--ghost btn--sm" id="landing-secondary-cta" href="pages/login.html">Đăng nhập</a>
       <a class="btn btn--primary btn--sm" id="landing-primary-cta" href="pages/register.html">Đăng ký</a>
+      <button class="landing-nav__toggle" id="landing-menu" type="button" aria-expanded="false" aria-controls="landing-links" aria-label="Mở menu">☰</button>
     </div>
   </header>
 
@@ -59,6 +62,16 @@
           <span><b style="background:var(--amber-100)"></b>Bón phân</span>
           <span><b style="background:var(--sky-100)"></b>Thu hoạch</span>
         </div>
+        <details><summary>Lịch mùa vụ theo tháng</summary>
+        <p class="small muted mb-1">Đồng bằng sông Hồng, khoảng 4–5 tháng từ gieo đến thu hoạch.</p>
+        <ul class="season-bars">
+          <li class="season-bars__months" aria-hidden="true"><span></span><span class="season-bars__scale"><b>T1</b><b>T2</b><b>T3</b><b>T4</b><b>T5</b><b>T6</b></span><span></span></li>
+          <li><span class="season-bars__name">Gieo cấy</span><span class="season-bars__track"><i class="p" style="left:10.5%;width:7.2%"></i></span><span class="season-bars__date">20/1–1/2</span></li>
+          <li><span class="season-bars__name">Chăm sóc</span><span class="season-bars__track"><i class="c" style="left:25.4%;width:40.9%"></i></span><span class="season-bars__date">16/2–30/4</span></li>
+          <li><span class="season-bars__name">Bón phân</span><span class="season-bars__track"><i class="b" style="left:32.6%;width:11%"></i></span><span class="season-bars__date">1/3–20/3</span></li>
+          <li><span class="season-bars__name">Thu hoạch</span><span class="season-bars__track"><i class="h" style="left:76.8%;width:12.2%"></i></span><span class="season-bars__date">20/5–10/6</span></li>
+        </ul>
+        </details>
         <div class="divider"></div>
         <div class="kpi-row">
           <div class="kpi"><b data-landing-count="lessons">5</b><span>bài giảng mở</span></div>
@@ -66,6 +79,29 @@
           <div class="kpi"><b data-landing-count="pests">6</b><span>hồ sơ sâu bệnh</span></div>
         </div>
       </aside>
+    </section>
+
+    <section class="landing-section" id="thuc-hanh">
+      <h2>Trồng thử ngay, không cần đăng nhập</h2>
+      <p class="sub">Xem cây thay đổi theo từng ngày và thấy ngay kết quả của mỗi quyết định chăm sóc.</p>
+      <div class="play-grid">
+        <article class="play-card">
+          <div class="play-card__art"><svg id="landing-sim" viewBox="0 0 800 460" role="img" aria-label="Cây bưởi trong phòng mô phỏng"></svg></div>
+          <div class="play-card__body">
+            <h3>Mô phỏng cây trồng</h3>
+            <p>8 loại cây, mỗi cây 3 kỹ thuật như chiết cành, ghép, tỉa cành. Kéo thời gian để xem cây ra rễ, ra hoa và đậu quả.</p>
+            <a class="btn btn--primary" href="pages/crop-simulation.html">Mở mô phỏng</a>
+          </div>
+        </article>
+        <article class="play-card">
+          <div class="play-card__art"><img src="assets/tomato/ripe-poster.webp" alt="Cây cà chua có quả chín trong vườn ảo" width="480" height="640" loading="lazy"></div>
+          <div class="play-card__body">
+            <h3>Vườn ảo cà chua</h3>
+            <p>Một vụ cà chua 70 ngày: chọn đất, tưới, bón, xử lý sự cố rồi thu hoạch. Cuối vụ có báo cáo lời lỗ và nguyên nhân.</p>
+            <a class="btn btn--primary" href="pages/vuon-ao.html">Vào vườn ảo</a>
+          </div>
+        </article>
+      </div>
     </section>
 
     <section class="landing-section" id="tinh-nang">
@@ -139,6 +175,7 @@
   <footer class="landing-footer">
     <span>© <span id="landing-year">2026</span> AgriAcademy · Nhóm BTL-31 · CSE122</span>
     <span>Tài khoản được xác thực qua máy chủ trung tâm</span>
+    <span><a href="pages/policy.html">Chính sách bảo mật &amp; Quy định sử dụng</a></span>
   </footer>
 
   <script src="js/data/seed.js"></script>
@@ -147,6 +184,8 @@
   <script src="js/static-mode.js"></script>
   <script src="js/api.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/modules/crop-sim-data.js"></script>
+  <script src="js/modules/crop-sim-draw.js"></script>
   <script src="js/modules/landing.js"></script>
 </body>
 </html>

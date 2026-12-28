@@ -82,8 +82,23 @@
     var idx = Sim.visualIndex(state);
     var img = $("va-plant-img");
     if (img && idx !== currentVisualIdx) {
+      if (img.tagName === "VIDEO") {
+        img.muted = true;
+        img.setAttribute("aria-label", vis.alt);
+        img.onerror = function () {
+          var fallback = document.createElement("img");
+          fallback.id = img.id;
+          fallback.className = img.className;
+          fallback.src = VA.ASSET_BASE + vis.file;
+          fallback.alt = vis.alt;
+          fallback.dataset.stage = String(idx);
+          img.replaceWith(fallback);
+        };
+        img.src = VA.ASSET_BASE + vis.file.replace(/\.gif$/, ".mp4");
+      } else {
       img.setAttribute("src", VA.ASSET_BASE + vis.file);
       img.setAttribute("alt", vis.alt);
+      }
       img.setAttribute("data-stage", String(idx));
       currentVisualIdx = idx;
     }

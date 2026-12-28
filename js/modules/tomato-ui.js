@@ -132,7 +132,10 @@
       '<div class="va-col va-col--plant">' +
       '<section class="card va-plant" aria-label="Khu vực cây trồng">' +
       '<div class="va-plant__stage">' +
+      (document.createElement("video").canPlayType("video/mp4") ?
+        '<video id="va-plant-img" class="va-plant__img" role="img" muted autoplay loop playsinline width="600" height="800"></video>' :
       '<img id="va-plant-img" class="va-plant__img" src="' + esc(VA.ASSET_BASE + first.file) + '" alt="' + esc(first.alt) + '" width="600" height="800">' +
+      "") +
       '<div class="va-plant__badges" id="va-plant-badges"></div>' +
       '<div class="va-plant__ribbon" id="va-plant-ribbon"></div>' +
       "</div>" +
