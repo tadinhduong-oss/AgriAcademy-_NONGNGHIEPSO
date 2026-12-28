@@ -118,7 +118,7 @@
   .hero h1 { font-size: 1.8rem; }
   .landing-section { padding: 34px 16px; }
   .landing-nav { padding: 12px 16px; }
-  .landing-nav__cta .btn--ghost { display: none; }
+  .landing-nav__cta #landing-primary-cta { display: none; }   /* đăng ký đã có nút lớn ngay bên dưới */
   .landing-nav { flex-wrap: wrap; gap: 6px; }
   .landing-nav__cta { gap: 6px; }
 

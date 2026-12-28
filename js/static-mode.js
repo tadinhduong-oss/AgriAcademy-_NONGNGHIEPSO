@@ -1658,13 +1658,18 @@
     });
     document.body.appendChild(badge);
 
+    /* Câu nào nói về máy chủ thì thay bằng câu đúng với bản demo */
+    document.querySelectorAll("[data-static-text]").forEach(function (node) {
+      node.textContent = node.getAttribute("data-static-text");
+    });
+
     var form = document.querySelector("#login-form, #register-form");
     var target = form || document.querySelector(".hero__note") ||
       (/\/(profile|settings|admin-user-management)\.html$/.test(location.pathname) && document.querySelector("main"));
     if (target) {
       var info = document.createElement("p");
       info.className = "callout callout--warn";
-      info.textContent = "Bản demo chỉ lưu dữ liệu trong trình duyệt này. Không dùng mật khẩu thật. Thông tin về máy chủ chỉ áp dụng khi chạy bản có máy chủ.";
+      info.textContent = "Bản demo chỉ lưu dữ liệu trong trình duyệt này. Không dùng mật khẩu thật.";
       if (form) form.before(info);
       else target.prepend(info);
     }
