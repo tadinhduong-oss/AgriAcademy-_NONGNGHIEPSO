@@ -1,10 +1,13 @@
 # Báo cáo sử dụng AI — AgriAcademy (BTL-31)
 
-**Công cụ AI sử dụng:** Qoder (trợ lý lập trình AI trong IDE), phiên bản dùng trong học kỳ 2026–2027.
+**Công cụ AI sử dụng:**
+- **Qoder** (trợ lý lập trình AI trong IDE): dựng bộ khung ban đầu, 23 màn hình đầu tiên và tài liệu.
+- **Claude** (Claude Code, mô hình Claude Opus 5.5 và 5.6): trang Mô phỏng cây trồng, trang Chính sách & Quy định, sửa giao diện điện thoại, kiểm tra trang web, cập nhật tài liệu. Các commit có Claude hỗ trợ phần lớn ghi dòng `Co-Authored-By: Claude`.
+
 **Thời gian sử dụng:** từ khi khởi tạo đồ án đến mốc bàn giao (tháng 11/2026 – 01/2027).
 **Phạm vi:** hỗ trợ sinh mã HTML/CSS/JavaScript, soạn dữ liệu mẫu, viết tài liệu và gợi ý kịch bản kiểm thử.
 
-> Ghi chú: báo cáo phản ánh các phiên làm việc ban đầu với 23 màn hình. Sản phẩm hiện có 27 màn hình sau khi bổ sung hệ thống tài khoản (đăng nhập, đăng ký, quên/đặt lại mật khẩu) — xem `docs/screen-list.md`.
+> Ghi chú: mục 2 đến mục 5 phản ánh giai đoạn đầu với 23 màn hình (Qoder). Phần làm sau với Claude nằm ở mục 6. Sản phẩm hiện có 34 màn hình, xem `docs/screen-list.md`.
 
 ---
 
@@ -75,11 +78,53 @@ Nhóm thống nhất coi AI là **công cụ hỗ trợ**, không thay thế vi�
 
 ---
 
-## 6. Cam kết
+## 6. Giai đoạn sau: phần có Claude hỗ trợ (12/2026)
+
+### 6.1. Hạng mục
+
+| Hạng mục | AI làm | Nhóm làm |
+| --- | --- | --- |
+| Mô phỏng cây trồng (`crop-simulation.html`, `crop-sim-*.js`, `simulation.css`) | Viết phần lớn mã: dữ liệu 8 cây, vẽ cây bằng SVG, dòng thời gian, hiệu ứng tưới và bón | Dương đưa ý tưởng và ảnh mẫu, xem từng bản và yêu cầu sửa, quyết định bỏ hướng dùng ảnh thật để quay lại bản vẽ, đổi số giọt nước khi tưới từ 34 thành 80 |
+| Trang chủ và bản điện thoại | Viết mã menu trên điện thoại, mục giới thiệu mô phỏng, sửa form đăng ký bị hẹp | Dương yêu cầu và xem lại; Bách gộp vào kho nhóm |
+| Trang Chính sách & Quy định, trang gom link minh chứng | Viết nội dung và mã | Dương yêu cầu, cung cấp link và thông tin thành viên |
+| Video giảng giải của Dương | Soạn lời nói gợi ý, tóm tắt mã cần giải thích, ghép hai đoạn quay | Dương tự quay, tự trình bày và gõ lại một phần mã |
+| Tài liệu (báo cáo này, phân công, danh sách màn hình, README) | Soạn bản cập nhật | Nhóm đọc lại và chịu trách nhiệm nội dung |
+
+> Phần Vườn ảo cà chua, quản lý lớp học (Bách) và ảnh minh họa bài giảng (Cường): người phụ trách bổ sung công cụ AI đã dùng, nếu có, trước khi nộp.
+
+### 6.2. Yêu cầu tiêu biểu
+
+> "Tôi muốn tạo vườn ảo, ở khu vườn đó có thể trồng được nhiều loại cây tôi muốn."
+
+> (kèm ảnh mẫu) "Nhìn như cũ tôi thấy chưa sinh động, bạn có làm cây sinh động và tổng quan như này được không?"
+
+> "Thôi bỏ dự án làm ảnh thật đi, cho về như cũ."
+
+### 6.3. Lỗi trong phần AI viết và cách sửa
+
+| Lỗi | Cách sửa |
+| --- | --- |
+| Bấm vào điểm trên cây khi thời gian đang chạy thì bị hụt, vì nút bị tạo lại liên tục | Giữ nút cũ và chỉ dời vị trí |
+| Đổi kỹ thuật nhưng lệnh hẹn giờ tự chạy cũ vẫn còn | Hủy hẹn giờ trong hàm `stop()` |
+| Trên điện thoại, bảng công cụ che mất cây và trang bị tràn ngang | Đưa bảng công cụ xuống dưới khung cây |
+
+> Các lỗi này do Claude tìm ra khi rà soát mã và chạy thử trên trình duyệt.
+
+### 6.4. Kiểm chứng
+
+- Chạy thử trên trình duyệt: 8 cây với 3 kỹ thuật ở đầu, giữa và cuối dòng thời gian, không có lỗi.
+- Thử các luồng chính trên bản demo: đăng ký, chẩn đoán, ghi nhật ký, nộp bài, chấm điểm, nhận thông báo.
+- Xem các trang ở cỡ điện thoại và máy tính.
+- **Chưa kiểm thử** các thay đổi ở mục 6 trên bản có máy chủ Node.js, mới thử trên bản tĩnh.
+- Số liệu nông nghiệp trong trang mô phỏng mang tính tham khảo, chưa có nguồn đối chiếu; trang có ghi rõ điều này.
+
+---
+
+## 7. Cam kết
 
 - Nhóm **hiểu và giải thích được** mọi đoạn mã trong bài nộp.
 - AI không tạo ra dữ liệu cá nhân thật hay nội dung vi phạm bản quyền.
 - Tỷ lệ đóng góp của AI mang tính hỗ trợ; quyết định thiết kế, nội dung chuyên môn nông nghiệp và kiểm thử do nhóm thực hiện.
 - Báo cáo này được cập nhật nếu nhóm tiếp tục dùng AI ở giai đoạn sau (Mốc 3).
 
-**Đại diện nhóm:** `………………………`  **Ngày:** `……/……/2026`
+**Đại diện nhóm:** Tạ Đình Dương (nhóm trưởng)  **Cập nhật lần cuối:** 28/12/2026
