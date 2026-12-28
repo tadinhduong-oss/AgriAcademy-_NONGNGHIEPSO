@@ -80,19 +80,6 @@
     setCount("lessons", lessons);
     setCount("crops", crops);
     setCount("pests", pests);
-
-    var months = A.$("#landing-cal-months");
-    if (months) {
-      months.innerHTML = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map(function (d) {
-        return "<span>" + d + "</span>";
-      }).join("") + Array.apply(null, Array(28)).map(function (_, i) {
-        var cls = "";
-        if (i >= 4 && i <= 9) cls = "p";
-        if (i >= 12 && i <= 15) cls = "b";
-        if (i >= 20 && i <= 24) cls = "h";
-        return '<i class="' + cls + '">' + (i + 1) + "</i>";
-      }).join("");
-    }
   }
 
   document.addEventListener("DOMContentLoaded", function () {
