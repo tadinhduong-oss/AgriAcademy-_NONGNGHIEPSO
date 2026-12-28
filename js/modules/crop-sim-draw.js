@@ -71,17 +71,27 @@
 
   /* ---------- Hình dáng từng loại cây thân gỗ ---------- */
 
+  /* hang: lá dài rủ xuống; flushColors: màu lộc non; fill: vị trí thêm lá giữa cành */
   var PROF = {
-    citrus: { trunkH: 118, trunkW: 15, branches: 6, spread: 150, len: 92, sub: 2, leaf: [8, 4.4], cluster: 22, clusterR: 27,
+    /* Bưởi: tán rộng, lá to, ít quả nhưng quả lớn */
+    citrus: { trunkH: 104, trunkW: 17, branches: 7, spread: 186, len: 104, sub: 2, leaf: [9.5, 5.6], cluster: 20, clusterR: 27,
       colors: ["#2d6a2a", "#3d8833", "#55a03d", "#2a5a26", "#47923a"] },
-    durian: { trunkH: 172, trunkW: 15, tiers: true, tierAng: 70, branches: 9, len: 112, sub: 2, leaf: [10, 3.6], cluster: 15, clusterR: 21,
-      colors: ["#3a6a2c", "#4d7d33", "#6a9440", "#2e5624", "#587f36"] },
-    mango: { trunkH: 96, trunkW: 20, branches: 7, spread: 166, len: 112, sub: 2, leaf: [13, 3.4], cluster: 24, clusterR: 29,
-      colors: ["#1f5a2a", "#2b7330", "#3a8a37", "#56a246", "#245f2b"] },
-    coffee: { trunkH: 165, trunkW: 8, tiers: true, tierAng: 82, branches: 12, len: 92, sub: 1, leaf: [11, 5], cluster: 9, clusterR: 15,
-      colors: ["#1f5f2a", "#2d7a31", "#3a8f37", "#256a2c"] },
-    tea: { trunkH: 34, trunkW: 9, branches: 10, spread: 168, len: 96, sub: 2, leaf: [5.5, 3.2], cluster: 30, clusterR: 25, flatTop: 150,
-      colors: ["#2a6a2c", "#3a8034", "#2f7530", "#4a903b"] }
+    /* Cam: cây thấp, tán tròn gọn, lá nhỏ sẫm, quả nhỏ và sai */
+    orange: { trunkH: 74, trunkW: 11, branches: 8, spread: 250, len: 62, sub: 2, leaf: [5.6, 3], cluster: 26, clusterR: 23,
+      colors: ["#1f5226", "#28652b", "#347a30", "#1a4721", "#2c6e2d"] },
+    /* Sầu riêng: thân thẳng cao, tán hình tháp, lá ánh nâu đồng */
+    durian: { trunkH: 205, trunkW: 14, tiers: true, tierAng: 80, branches: 13, len: 104, sub: 2, leaf: [10, 3.4], cluster: 13, clusterR: 17, hang: true,
+      fill: 0.55,
+      colors: ["#3f6b2a", "#557d33", "#6f8f3e", "#34591f", "#7d7a3a"], flushColors: ["#a8b84a", "#b9a552", "#93b545"] },
+    /* Xoài: thân lớn, tán vòm rất rộng, lá dài rủ, lộc non đỏ đồng */
+    mango: { trunkH: 128, trunkW: 24, branches: 8, spread: 158, len: 112, sub: 2, leaf: [15, 3.2], cluster: 22, clusterR: 30, hang: true,
+      colors: ["#17502c", "#1f6636", "#2b7a3e", "#124425", "#358a45"], flushColors: ["#5fa045", "#7bb04c", "#b86a44", "#6aa848"] },
+    /* Cà phê: cây bụi mảnh, cành ngang mọc theo tầng, quả bám dọc cành */
+    coffee: { trunkH: 142, trunkW: 7, tiers: true, tierAng: 96, branches: 16, len: 84, sub: 2, leaf: [9, 4.4], cluster: 7, clusterR: 12, fill: 0.5,
+      colors: ["#14532d", "#1b6b38", "#238046", "#0f4425"] },
+    /* Chè: bụi thấp, mặt tán phẳng, búp non sáng */
+    tea: { trunkH: 14, trunkW: 8, branches: 13, spread: 176, len: 118, sub: 2, leaf: [5, 2.8], cluster: 26, clusterR: 20, flatTop: 78, fill: 0.5,
+      colors: ["#2f7a30", "#3f9038", "#55a544", "#286c2a"], flushColors: ["#b9e86a", "#a7dd55", "#cdf08a"] }
   };
 
   /* ---------- Quả ---------- */
@@ -190,6 +200,7 @@
         wood += taper(px, py, qx, qy, Math.max(0.8, b.w * 0.42), 0.7);
         b.tips.push([qx, qy]);
       }
+      if (P.fill) b.tips.push([lerp(b.sx, b.ex, P.fill), lerp(b.sy, b.ey, P.fill)]);   // lá phủ cả đoạn giữa cành
       b.tips.forEach(function (p) { tips.push({ x: p[0], y: p[1], b: bi }); });
     });
 
@@ -197,7 +208,7 @@
     var cR = P.clusterR * sc * (0.4 + 0.6 * o.size);
     var lw = P.leaf[0] * sc * (0.65 + 0.35 * o.size), lh = P.leaf[1] * sc * (0.65 + 0.35 * o.size);
     var dense = o.overgrown ? 1.35 : 1;
-    var minY = y0;
+    var minY = y0, flushC = P.flushColors || ["#a7d94f", "#c2e66a", "#8fcf43"];
     tips.forEach(function (tp, j) {
       blobs += el("circle", { cx: tp.x, cy: Math.max(tp.y, topLine + cR * 0.6), r: cR * 1.12, fill: "url(#sg-canopy)", opacity: 0.92 });
       var lv = "", cnt = Math.round(P.cluster * dense);
@@ -206,14 +217,14 @@
         var lx = tp.x + Math.cos(a) * d, ly = tp.y + Math.sin(a) * d * 0.85;
         if (P.flatTop) ly = Math.max(ly, topLine + R() * 4);
         minY = Math.min(minY, ly);
-        lv += leaf(lx, ly, lw, lh, R() * 360, P.colors[Math.floor(R() * P.colors.length)]);
+        lv += leaf(lx, ly, lw, lh, P.hang ? 62 + R() * 56 : R() * 360, P.colors[Math.floor(R() * P.colors.length)]);
       }
       var fc = Math.round(cnt * 0.75 * (o.flush || 0));
       for (var q = 0; q < fc; q++) {
         var a2 = -Math.PI / 2 + (R() - 0.5) * Math.PI * 1.4, d2 = cR * (0.7 + R() * 0.45);
         var fx = tp.x + Math.cos(a2) * d2, fy = tp.y + Math.sin(a2) * d2 * 0.9;
         if (P.flatTop) fy = Math.max(fy - 3, topLine - 5);
-        lv += leaf(fx, fy, lw * 0.85, lh * 0.8, R() * 360, ["#a7d94f", "#c2e66a", "#8fcf43"][Math.floor(R() * 3)]);
+        lv += leaf(fx, fy, lw * 0.85, lh * 0.8, P.hang ? 62 + R() * 56 : R() * 360, flushC[Math.floor(R() * flushC.length)]);
       }
       leaves += '<g class="sim-rustle" style="animation-delay:' + n1(phase(3.4, j * 0.53)) + 's">' + lv + "</g>";
     });
@@ -543,7 +554,7 @@
   function scene(crop, tech, day) {
     var t = clamp(day / tech.total), fx = tech.fx, body = "", anchors = {}, bgKind = crop.scene;
     var base = { x: BX, y: BY, scale: 1.3, prof: crop.prof, fruit: crop.fruit, seed: crop.seed, size: 1,
-      flush: 0.12, flowers: 0, fruitN: crop.prof === "tea" ? 0 : 0.55, fruitSize: 1, ripe: 0.3 };
+      flush: 0.12, flowers: 0, fruitN: crop.prof === "tea" ? 0 : 0.55, fruitSize: 1, ripe: crop.fruit && crop.fruit.tone != null ? crop.fruit.tone : 0.3 };
     var r;
 
     if (fx === "seed" || fx === "cutting" || fx === "ricetray") bgKind = crop.scene === "paddy" ? "paddy" : "orchard";
