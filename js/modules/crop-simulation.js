@@ -305,7 +305,7 @@
 
   function waterEffect() {
     var top = state.anchors.top || [400, 150], base = state.anchors.base || [400, 404];
-    for (var i = 0; i < 34; i++) {
+    for (var i = 0; i < 80; i++) {
       var x = top[0] + (Math.random() - 0.5) * 260, y = Math.max(20, top[1] - 20 + Math.random() * 40);
       spawn("sim-drop", [x, y], { "--fall": scaleY(base[1] - y + 10) + "px", "animation-delay": (Math.random() * 0.7) + "s" });
     }
