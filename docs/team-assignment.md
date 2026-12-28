@@ -8,6 +8,16 @@
 | SV2 | Tạ Đình Dương | 2551261017 | `tadinhduong-oss` | Nhóm trưởng · Frontend, mô phỏng cây trồng và demo |
 | SV3 | Đỗ Hùng Cường | 2551260996 | `docuong101007-cell` | Hình ảnh bài giảng, giao diện và kiểm thử |
 
+### Nguồn gốc mã nguồn
+
+Một số phần được làm trên kho cá nhân trước, sau đó mới đưa vào kho nhóm, nên tên người commit trong kho nhóm không phải lúc nào cũng là người làm đầu tiên:
+
+| Phần | Người làm trước | Đưa vào kho nhóm và phát triển tiếp |
+| --- | --- | --- |
+| Bản demo ban đầu (23 màn hình) | Tạ Đình Dương, có AI Qoder hỗ trợ: [kho cá nhân](https://github.com/tadinhduong-oss/cse122-agriacademy-team31/commits/main) | Trần Việt Bách: thêm tài khoản, máy chủ, quản lý lớp học và nhiều chỉnh sửa khác |
+| Mô phỏng cây trồng | Tạ Đình Dương, có AI Claude hỗ trợ: [commit 16/12/2026 lúc 00:09](https://github.com/tadinhduong-oss/AgriAcademy-_NONGNGHIEPSO/commit/8c72ebb) | Trần Việt Bách: [đồng bộ sang kho nhóm 16/12/2026 lúc 21:19](https://github.com/vietbachtran159/cse122-agriacademy-team31/commit/370dedc) |
+| Mô phỏng sinh trưởng cà chua | Tạ Đình Dương, có AI Claude hỗ trợ: [commit 15/12/2026 lúc 22:23](https://github.com/tadinhduong-oss/AgriAcademy-_NONGNGHIEPSO/commit/2e9156f) | Trần Việt Bách: [đưa vào kho nhóm 15/12/2026 lúc 22:59](https://github.com/vietbachtran159/cse122-agriacademy-team31/commit/9ff9b1b), sau đó làm Vườn ảo cà chua |
+
 ---
 
 ## 2. Phân công theo hạng mục
@@ -41,26 +51,26 @@
 ## 3. Tiến độ theo mốc
 
 ### Mốc 1 — hạn 06/12/2026
-- [ ] Chốt đề tài, đề cương (`docs/project-proposal.md`).
-- [ ] Bảng kiểm kê 27 màn hình (`docs/screen-list.md`).
-- [ ] Phân công nhóm (`docs/team-assignment.md`).
-- [ ] Dựng nền: design system, `db.json` + seed, `api.js`, `main.js`, app shell.
-- [ ] Máy chủ xác thực + 4 trang xác thực; khung 3 trang khách + trang chủ.
+- [x] Chốt đề tài, đề cương (`docs/project-proposal.md`).
+- [x] Bảng kiểm kê 27 màn hình (`docs/screen-list.md`).
+- [x] Phân công nhóm (`docs/team-assignment.md`).
+- [x] Dựng nền: design system, `db.json` + seed, `api.js`, `main.js`, app shell.
+- [x] Máy chủ xác thực + 4 trang xác thực; khung 3 trang khách + trang chủ.
 
 **Người chịu trách nhiệm chính:** Dương (điều phối), Bách (dữ liệu & tài liệu).
 
 ### Mốc 2 — hạn 20/12/2026
-- [ ] Hoàn thiện **4 phương thức truyền đạt kiến thức** (cả nhóm).
-- [ ] Hoàn thiện toàn bộ trang sinh viên, giảng viên, quản trị.
-- [ ] Gắn phân quyền, trang 403/404.
-- [ ] Hồ sơ, cài đặt, thông báo.
+- [x] Hoàn thiện **4 phương thức truyền đạt kiến thức** (cả nhóm).
+- [x] Hoàn thiện toàn bộ trang sinh viên, giảng viên, quản trị.
+- [x] Gắn phân quyền, trang 403/404.
+- [x] Hồ sơ, cài đặt, thông báo.
 
 **Người chịu trách nhiệm chính:** Bách, Cường, Dương.
 
 ### Mốc 3 — hạn 03/01/2027
-- [ ] Kiểm thử toàn bộ luồng 4 vai trò, console sạch.
-- [ ] Sửa lỗi, hoàn thiện responsive.
-- [ ] `docs/ai-usage-report.md` + `README.md` + `design/figma-link.txt`.
+- [x] Kiểm thử các luồng chính của 4 vai trò trên bản demo tĩnh, console sạch.
+- [x] Sửa lỗi, hoàn thiện responsive.
+- [x] `docs/ai-usage-report.md` + `README.md` + `design/figma-link.txt`.
 - [ ] Chuẩn bị slide và kịch bản demo 10 phút.
 
 **Người chịu trách nhiệm chính:** Cả nhóm, Bách tổng hợp.
@@ -93,7 +103,7 @@ Mỗi thẻ gồm tên màn hình/chức năng, người phụ trách và hạn 
 
 | STT | Thẻ công việc | Người phụ trách | Hạn hoàn thành |
 | --- | --- | --- | --- |
-| 1 | Tạo kho GitHub công khai `cse122-agriacademy-team31`, nhánh `main` + `dev`, đẩy bộ khung tài liệu | Dương | 05/12/2026 |
+| 1 | Tạo kho GitHub công khai `cse122-agriacademy-team31`, nhánh `main` + `dev`, đẩy bộ khung tài liệu | Bách | 05/12/2026 |
 | 2 | Chốt đề tài trên LMS, cập nhật link GitHub và link thiết kế trong mục “Đề tài của nhóm” | Dương | 05/12/2026 |
 | 3 | Hoàn thiện `docs/project-proposal.md` và `docs/screen-list.md` (27 màn hình, 4 vai trò) | Dương + Bách | 06/12/2026 |
 | 4 | Máy chủ xác thực trung tâm (`server/`) + 4 trang xác thực | Dương | 10/12/2026 |
